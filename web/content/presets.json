@@ -1,0 +1,70 @@
+[
+  {
+    "id": "p100-11894",
+    "title": "n=100, seed 11894",
+    "caption": "A* matches the UCS cost with fewer expansions. Greedy is 1.46x, BFS 1.08x.",
+    "universe": { "n": 100, "seed": 11894, "k_min": 2, "k_max": 6, "hazard": "uniform", "obstacle_frac": 0.1 },
+    "start": 62,
+    "goal": 87,
+    "algorithms": ["ucs", "greedy", "astar", "bfs"],
+    "mode": "race",
+    "effects": [],
+    "expect": {
+      "ucs":    { "found": true, "cost": 2442.1, "expanded": 81 },
+      "greedy": { "found": true, "cost": 3568.8, "expanded": 13 },
+      "astar":  { "found": true, "cost": 2442.1, "expanded": 55 },
+      "bfs":    { "found": true, "cost": 2634.7, "expanded": 77 }
+    }
+  },
+  {
+    "id": "greedy-trap-440",
+    "title": "Greedy trap, seed 440",
+    "caption": "Greedy dives at the goal and pays for it. A* keeps the optimal cost.",
+    "universe": { "n": 300, "seed": 440, "k_min": 2, "k_max": 6, "hazard": "uniform", "obstacle_frac": 0.1 },
+    "start": 69,
+    "goal": 297,
+    "algorithms": ["ucs", "greedy", "astar", "bfs"],
+    "mode": "race",
+    "effects": ["costRatioExplosion"],
+    "expect": {
+      "ucs":    { "found": true, "cost": 2616.3, "expanded": 175 },
+      "greedy": { "found": true, "cost": 6212.5, "expanded": 31 },
+      "astar":  { "found": true, "cost": 2616.3, "expanded": 83 },
+      "bfs":    { "found": true, "cost": 3597.4, "expanded": 173 }
+    }
+  },
+  {
+    "id": "heavy-hazard",
+    "title": "Heavy-tailed hazard, seed 397",
+    "caption": "Rare, very dangerous routes: Greedy ignores cost and is far from optimal. Chosen by web/scripts/find_presets.py.",
+    "universe": { "n": 300, "seed": 397, "k_min": 2, "k_max": 6, "hazard": "heavy", "obstacle_frac": 0.1 },
+    "start": 224,
+    "goal": 250,
+    "algorithms": ["ucs", "greedy", "astar", "bfs"],
+    "mode": "race",
+    "effects": ["costRatioExplosion"],
+    "expect": {
+      "ucs":    { "found": true, "cost": 1313.5, "expanded": 82 },
+      "greedy": { "found": true, "cost": 33935.2, "expanded": 10 },
+      "astar":  { "found": true, "cost": 1313.5, "expanded": 29 },
+      "bfs":    { "found": true, "cost": 9549.2, "expanded": 161 }
+    }
+  },
+  {
+    "id": "unreachable",
+    "title": "Unreachable goal, seed 3",
+    "caption": "Sparse links and obstacles cut the goal off. Every algorithm floods the reachable region, then reports no route.",
+    "universe": { "n": 200, "seed": 3, "k_min": 2, "k_max": 3, "hazard": "uniform", "obstacle_frac": 0.2 },
+    "start": 71,
+    "goal": 75,
+    "algorithms": ["ucs", "greedy", "astar", "bfs"],
+    "mode": "race",
+    "effects": [],
+    "expect": {
+      "ucs":    { "found": false, "expanded": 54 },
+      "greedy": { "found": false, "expanded": 54 },
+      "astar":  { "found": false, "expanded": 54 },
+      "bfs":    { "found": false, "expanded": 54 }
+    }
+  }
+]
