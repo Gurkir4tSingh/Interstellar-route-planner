@@ -129,3 +129,44 @@ def test_results_whitelist():
 def test_experiments_endpoint():
     e = client.get("/api/experiments").json()
     assert e["seeds"] == 30 and {c["experiment"] for c in e["conditions"]} >= {"size", "hazard", "heuristic"}
+
+
+def test_heavy_hazard_preset_is_representative():
+    p = next(x for x in PRESETS if x["id"] == "heavy-hazard")
+    r = run_preset(p, trace=False)["results"]
+    assert 3.0 <= r["greedy"]["cost"] / r["ucs"]["cost"] <= 5.0
+    assert r["astar"]["expanded"] < 0.6 * r["ucs"]["expanded"]
+
+
+def test_worst_case_preset_is_labelled_outlier():
+    p = next(x for x in PRESETS if x["id"] == "heavy-hazard-worst")
+    r = run_preset(p, trace=False)["results"]
+    assert r["greedy"]["cost"] / r["ucs"]["cost"] > 10
+    assert "outlier" in p["caption"] and "summary.hazard.heavy.greedy.mean_cost_ratio" in p["caption"]
+
+
+def test_unreachable_all_algorithms_expand_same_count():
+    p = next(x for x in PRESETS if x["id"] == "unreachable")
+    r = run_preset(p, trace=False)["results"]
+    assert not any(v["found"] for v in r.values())
+    assert len({v["expanded"] for v in r.values()}) == 1
+    assert "{{live.ucs.expanded}}" in p["caption"]
+
+
+def test_caption_summary_tokens_resolve():
+    summary = client.get("/api/results/summary.json").json()
+    for p in PRESETS:
+        for tok in re.findall(r"\{\{summary\.([^}:]+)(?::[^}]*)?\}\}", p["caption"]):
+            exp, cond, algo, field = tok.split(".")
+            assert any(r["experiment"] == exp and r["condition"] == cond and r["algo"] == algo
+                       and field in r for r in summary), tok
+
+
+LIVE_FIELDS = {"cost", "cost_ratio", "expanded", "expanded_pct", "generated", "hops", "max_frontier", "time_ms"}
+
+
+def test_caption_live_tokens_reference_real_algorithms_and_fields():
+    for p in PRESETS:
+        for algo, field in re.findall(r"\{\{live\.([^.}:]+)\.([^}:]+)(?::[^}]*)?\}\}", p["caption"]):
+            assert algo in p["algorithms"], (p["id"], algo)
+            assert field in LIVE_FIELDS, (p["id"], field)

@@ -19,6 +19,9 @@ def meta() -> dict:
         spec = dict(spec)
         if name in defaults:
             spec["default"] = defaults[name]
+        if spec.get("options_from") == "hazard_modes":
+            spec = {k: v for k, v in spec.items() if k != "options_from"}
+            spec["options"] = list(HAZARD_MODES)
         p[name] = spec
     return dict(
         algorithms=[dict(id=a, label=lab, core=a in ALGOS) for a, lab in ALGO_LABEL.items()],

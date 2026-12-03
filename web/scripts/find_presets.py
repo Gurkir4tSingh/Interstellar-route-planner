@@ -13,7 +13,8 @@ from universe import generate_universe, pick_start_goal  # noqa: E402
 
 
 def heavy(n=300, scan=500):
-    """Heavy-tailed hazard: largest Greedy cost ratio where A* still saves >= 40% of UCS expansions."""
+    """Heavy-tailed hazard, WORST CASE (preset "heavy-hazard-worst"): largest Greedy cost ratio
+    over seeds 0..scan-1 (n=300, far) where A* still saves >= 40% of UCS expansions."""
     best = None
     for seed in range(scan):
         U = generate_universe(n, seed, hazard="heavy")
@@ -25,6 +26,29 @@ def heavy(n=300, scan=500):
         if best is None or ratio > best[0]:
             best = (ratio, seed, s, g, u.expanded, a.expanded, gr.expanded)
     return best
+
+
+TYPICAL_TARGET = 4.0     # centre of the 3-5x band
+
+
+def heavy_typical(n=300, scan=500):
+    """Heavy-tailed hazard, representative (preset "heavy-hazard").
+
+    Rule: among seeds 0..scan-1 (n=300, hazard=heavy, distance=far) where the goal is reachable,
+    Greedy's cost ratio is in [3, 5] and A* expands < 60% of UCS's nodes, take the seed whose
+    ratio is closest to TYPICAL_TARGET (4.0). Ties: lowest seed.
+    """
+    best = None
+    for seed in range(scan):
+        U = generate_universe(n, seed, hazard="heavy")
+        s, g = pick_start_goal(U, seed, "far")
+        u, a, gr = (run_algo(x, U, s, g) for x in ("ucs", "astar", "greedy"))
+        if not u.found or a.expanded >= 0.6 * u.expanded:
+            continue
+        ratio = gr.cost / u.cost
+        if 3.0 <= ratio <= 5.0 and (best is None or abs(ratio - TYPICAL_TARGET) < best[0]):
+            best = (abs(ratio - TYPICAL_TARGET), ratio, seed, s, g, u.expanded, a.expanded, gr.expanded)
+    return best[1:] if best else None
 
 
 def unreachable(n=200, scan=300):
@@ -40,5 +64,6 @@ def unreachable(n=200, scan=300):
 
 
 if __name__ == "__main__":
-    print("heavy      (ratio, seed, start, goal, ucs_exp, astar_exp, greedy_exp):", heavy())
+    print("heavy-worst (ratio, seed, start, goal, ucs_exp, astar_exp, greedy_exp):", heavy())
+    print("heavy-typical (ratio, seed, start, goal, ucs_exp, astar_exp, greedy_exp):", heavy_typical())
     print("unreachable (seed, start, goal, ucs_expanded):", unreachable())

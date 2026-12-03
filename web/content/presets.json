@@ -2,7 +2,7 @@
   {
     "id": "p100-11894",
     "title": "n=100, seed 11894",
-    "caption": "A* matches the UCS cost with fewer expansions. Greedy is 1.46x, BFS 1.08x.",
+    "caption": "A* matches the UCS cost ({{live.ucs.cost:,1}}) with {{live.astar.expanded}} expansions against {{live.ucs.expanded}}. Greedy is {{live.greedy.cost_ratio:x2}} optimal, BFS {{live.bfs.cost_ratio:x2}}.",
     "universe": { "n": 100, "seed": 11894, "k_min": 2, "k_max": 6, "hazard": "uniform", "obstacle_frac": 0.1 },
     "start": 62,
     "goal": 87,
@@ -19,7 +19,7 @@
   {
     "id": "greedy-trap-440",
     "title": "Greedy trap, seed 440",
-    "caption": "Greedy dives at the goal and pays for it. A* keeps the optimal cost.",
+    "caption": "Greedy dives at the goal and pays for it: {{live.greedy.cost_ratio:x2}} the optimal cost. A* keeps the optimal cost with {{live.astar.expanded}} expansions against {{live.ucs.expanded}} for UCS.",
     "universe": { "n": 300, "seed": 440, "k_min": 2, "k_max": 6, "hazard": "uniform", "obstacle_frac": 0.1 },
     "start": 69,
     "goal": 297,
@@ -35,8 +35,25 @@
   },
   {
     "id": "heavy-hazard",
-    "title": "Heavy-tailed hazard, seed 397",
-    "caption": "Rare, very dangerous routes: Greedy ignores cost and is far from optimal. Chosen by web/scripts/find_presets.py.",
+    "title": "Heavy-tailed hazard, seed 121",
+    "caption": "A typical heavy-hazard case: Greedy pays {{live.greedy.cost_ratio:x2}} the optimal cost, against a mean of {{summary.hazard.heavy.greedy.mean_cost_ratio:x2}} over 30 seeds (n=1000). A* expands {{live.astar.expanded}} nodes to UCS's {{live.ucs.expanded}}. Selection rule: web/scripts/find_presets.py, heavy_typical().",
+    "universe": { "n": 300, "seed": 121, "k_min": 2, "k_max": 6, "hazard": "heavy", "obstacle_frac": 0.1 },
+    "start": 115,
+    "goal": 299,
+    "algorithms": ["ucs", "greedy", "astar", "bfs"],
+    "mode": "race",
+    "effects": ["costRatioExplosion"],
+    "expect": {
+      "ucs":    { "found": true, "cost": 2506.2, "expanded": 235 },
+      "greedy": { "found": true, "cost": 9992.6, "expanded": 13 },
+      "astar":  { "found": true, "cost": 2506.2, "expanded": 137 },
+      "bfs":    { "found": true, "cost": 3169.2, "expanded": 207 }
+    }
+  },
+  {
+    "id": "heavy-hazard-worst",
+    "title": "Heavy-tailed hazard, worst case (seed 397)",
+    "caption": "Extreme outlier, not typical: the largest Greedy ratio ({{live.greedy.cost_ratio:x1}}) over seeds 0-499 at n=300 where A* still saves 40% of UCS expansions. The mean Greedy ratio under heavy hazard is {{summary.hazard.heavy.greedy.mean_cost_ratio:x2}} (30 seeds, n=1000). Selection rule: find_presets.py, heavy().",
     "universe": { "n": 300, "seed": 397, "k_min": 2, "k_max": 6, "hazard": "heavy", "obstacle_frac": 0.1 },
     "start": 224,
     "goal": 250,
@@ -53,7 +70,7 @@
   {
     "id": "unreachable",
     "title": "Unreachable goal, seed 3",
-    "caption": "Sparse links and obstacles cut the goal off. Every algorithm floods the reachable region, then reports no route.",
+    "caption": "Every algorithm expands the same {{live.ucs.expanded}} nodes: each exhausts the start's reachable component before reporting no route. Sparse links and obstacles cut the goal off.",
     "universe": { "n": 200, "seed": 3, "k_min": 2, "k_max": 3, "hazard": "uniform", "obstacle_frac": 0.2 },
     "start": 71,
     "goal": 75,

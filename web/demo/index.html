@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Interstellar Route Planner - Demo</title>
+</head>
+<body class="demo">
+  <header class="top">
+    <div id="title"></div>
+    <nav><a href="/">Presentation</a></nav>
+  </header>
+  <aside id="controls" aria-label="Controls"></aside>
+  <main>
+    <div id="stage"></div>
+    <div id="transport">
+      <button id="play" type="button">Play</button>
+      <button id="stepback" type="button" title="Step back (,)">&lt; Step</button>
+      <button id="stepfwd" type="button" title="Step forward (.)">Step &gt;</button>
+      <button id="reset" type="button">Reset</button>
+      <input id="scrub" type="range" min="0" max="1" step="0.01" value="0" aria-label="Scrub" />
+      <span id="stepinfo"></span>
+      <select id="speed" aria-label="Speed"></select>
+      <button id="rotate" type="button" class="on">Rotate</button>
+    </div>
+    <p id="caption"></p>
+    <p id="info"></p>
+    <div id="table"></div>
+  </main>
+  <script type="module" src="/src/demo/main.ts"></script>
+</body>
+</html>
