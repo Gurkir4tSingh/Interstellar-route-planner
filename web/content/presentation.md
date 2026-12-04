@@ -209,5 +209,3 @@ Limitations:
 - The universes are synthetic: uniform random bodies with nearest-neighbour links.
 - {{experiments.seeds}} seeds per condition, one start-goal pair per seed.
 - Runtimes are Python wall-clock times, so compare expansions, not milliseconds.
-
-TODO: future work and any course-specific reflection prompts.

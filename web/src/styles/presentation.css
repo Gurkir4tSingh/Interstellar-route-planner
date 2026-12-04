@@ -56,6 +56,7 @@ body.hide-chrome .top, body.hide-chrome #hud, body.hide-chrome #bar { display: n
 .stat { border-left: 2px solid var(--ink); padding-left: 0.6rem; }
 .stat-label { font-size: 0.8rem; color: var(--ink-dim); letter-spacing: 0.06em; line-height: 1.25; }
 .stat-value { min-height: 2.4rem; }
+.stat.pending { visibility: hidden; }             /* not revealed yet: nothing, not even a scramble */
 
 .beat-caption {
   margin: auto 0 0; padding: 0.6rem 0.8rem; border-left: 2px solid var(--ink);

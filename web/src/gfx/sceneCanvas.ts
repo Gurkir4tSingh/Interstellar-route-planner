@@ -1,4 +1,5 @@
 import { Camera, type WheelMode } from './camera';
+import { frozen, FROZEN_NOW } from '@/core/testmode';
 import { registerZoomTargets } from './zoom';
 
 /** A canvas that fills its host: DPR-aware (max 2), resize-safe, drawing only while on screen. */
@@ -34,13 +35,13 @@ export class SceneCanvas {
     const dt = Math.min(0.1, (now - this.last) / 1000);
     this.last = now;
     if (this.visible && this.w > 1) {
-      this.camera.tick(dt);
+      if (!frozen()) this.camera.tick(dt);
       const { ctx } = this;
       const dpr = this.canvas.width / this.w;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalAlpha = 1; ctx.setLineDash([]); ctx.shadowBlur = 0;
       ctx.fillStyle = '#000'; ctx.fillRect(0, 0, this.w, this.h);
-      this.onDraw(ctx, this.w, this.h, now);
+      this.onDraw(ctx, this.w, this.h, frozen() ? FROZEN_NOW : now);
     }
     requestAnimationFrame(this.frame);
   };

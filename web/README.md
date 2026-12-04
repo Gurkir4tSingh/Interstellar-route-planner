@@ -74,7 +74,7 @@ Before:
 2. `cd web && npm run serve`, then open **http://localhost:8000** in a fresh browser window.
 3. Browser zoom **100%** (`Ctrl+0`), **F11** fullscreen, close other tabs, mute notifications. Capture at 1920x1080.
 4. Rehearse with **`K`** (timer). The talk is 7-10 min plus a 3-5 min demo. Too long? Set `enabled: false` on a section in `src/sections/registry.ts` (or `exclude: ['distance']` on the results entry) and rebuild with `npm run serve`.
-5. Fill the remaining `TODO`s in `content/presentation.md` (they show highlighted on screen).
+5. Unfinished copy shows as `TODO` on screen, and `npm test` fails if any rendered section contains it. Add or change copy only in `content/presentation.md`.
 
 While recording:
 - Press **`H`** to hide the chrome and **`K`** again to hide the timer. `G` and `S` stay off.
@@ -105,6 +105,8 @@ After:
 
 **A demo preset**: one object in `content/presets.json`. Add an `expect` block with the exact numbers: `web/server/tests/test_api.py` checks it against the Python code, so a preset cannot drift. Presets picked by a rule live in `scripts/find_presets.py`, which records the rule.
 
+**Stats** (`stat: LABEL | {{token}}`) are hidden until the beat that reveals them, then decode over ~600 ms (time-based, never scroll-scrubbed) and end on the exact value; backward scrolling and reduced motion show the final value immediately.
+
 **Copy and numbers**: all text is in `content/presentation.md` (sections `<!-- section: id -->`, captions `<!-- beat: name -->`, big numbers `stat: LABEL | {{token}}`). Numbers are written as tokens so they always come from real data:
 
 | token | source |
@@ -120,7 +122,7 @@ Formats: `x2` = 2 decimals + "x", `d` integer, `p0` value already a percentage, 
 
 ## Tests and visual checks
 
-- `npm test`: course tests, trace tests, API parity (the API returns exactly what `run_algo` and `main.py` print), preset expectations, copy validation, the heuristic scene (h <= h*, consistency, cross-checked with Dijkstra), real-browser checks (skipped if Chromium is not installed, see Set up): the demo's checkboxes, panels and runs agree for every preset, and the wheel/touch behaviour (wide demo, narrow demo with real touch events, presentation), and the typecheck.
+- `npm test`: course tests, trace tests, API parity (the API returns exactly what `run_algo` and `main.py` print), preset expectations, copy validation, the heuristic scene (h <= h*, consistency, cross-checked with Dijkstra), real-browser checks (skipped if Chromium is not installed, see Set up): the demo's checkboxes, panels and runs agree for every preset, and the wheel/touch behaviour (wide demo, narrow demo with real touch events, presentation), and the presentation itself (every beat of every section changes the picture, stat numbers stay hidden until their beat and always settle on the exact resolved value, no `TODO` anywhere), and the typecheck.
 - `python web/scripts/visual_check.py http://localhost:8000` (needs `pip install playwright pillow` and `playwright install chromium`): 9 viewports from 600x800 to 2560x1440 including a 1536x730 laptop at 125% and 1440x900 at DPR 2, for both pages, plus reduced motion. It asserts no overflow, no HUD/universe overlap, no clipped text, DPR-correct canvases, no console errors, and that colour appears only where allowed. Screenshots go to `web/visual_out/`.
 
 ## Layout of `web/`

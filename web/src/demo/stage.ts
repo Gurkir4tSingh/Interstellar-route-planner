@@ -1,3 +1,4 @@
+import { frozen, FROZEN_NOW } from '@/core/testmode';
 import type { RunResponse, UniverseData } from '@/core/types';
 import { Camera, type WheelMode } from '@/gfx/camera';
 import { fitAllZooms, registerZoomTargets } from '@/gfx/zoom';
@@ -169,7 +170,7 @@ export class Stage {
    * panel's end fires its effects (e.g. the shatter); moving backward just re-syncs them.
    */
   scrub(progress: number) {
-    const prev = this.pos, now = performance.now();
+    const prev = this.pos, now = frozen() ? FROZEN_NOW : performance.now();
     this.pos = Math.max(0, Math.min(this.total, progress * this.total));
     if (this.pos > prev) for (const p of this.panels) p.crossed(prev, this.pos, now);
     else this.syncFx();
@@ -181,20 +182,21 @@ export class Stage {
     this.seek(d > 0 ? Math.floor(this.pos) + 1 : Math.ceil(this.pos) - 1);
   }
 
-  private syncFx() { const now = performance.now(); for (const p of this.panels) p.sync(this.pos, now); }
+  private syncFx() { const now = frozen() ? FROZEN_NOW : performance.now(); for (const p of this.panels) p.sync(this.pos, now); }
 
   private frame = (now: number) => {
     const dt = Math.min(0.1, (now - this.last) / 1000);
     this.last = now;
     if (!this.visible) { requestAnimationFrame(this.frame); return; }
-    this.camera.tick(dt);
+    const clock = frozen() ? FROZEN_NOW : now;          // tests pin the clock so renders are reproducible
+    if (!frozen()) this.camera.tick(dt);
     if (this.playing) {
       const prev = this.pos;
       this.pos = Math.min(this.total, this.pos + dt * this.speed);
-      for (const p of this.panels) p.crossed(prev, this.pos, now);
+      for (const p of this.panels) p.crossed(prev, this.pos, clock);
       if (this.pos >= this.total) this.playing = false;
     }
-    for (const p of this.panels) p.render(this.pos, this.camera, now, this.start, this.goal);
+    for (const p of this.panels) p.render(this.pos, this.camera, clock, this.start, this.goal);
     this.ev.onFrame?.(this.pos, this.total, this.playing);
     requestAnimationFrame(this.frame);
   };
