@@ -1,5 +1,8 @@
-/** Orbit camera shared by every panel: drag to orbit, wheel/pinch to zoom, slow auto-rotation, auto-fit. */
-export const FILL = 0.9;                 // the bounding sphere fills this share of the view's smaller dimension
+/**
+ * Orbit camera shared by every panel: drag to orbit, wheel/pinch to zoom, slow auto-rotation.
+ * It only rotates and projects. Fitting the picture to a panel is done per panel by the universe view,
+ * from the projected 2D bounding box of the bodies.
+ */
 const DIST_FACTOR = 3.5;                 // camera distance in bounding-sphere radii (mild perspective)
 export const ZOOM_MIN = 0.5;
 export const ZOOM_MAX = 8;
@@ -23,19 +26,14 @@ export class Camera {
   private setZoom(z: number) { this.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z)); }
 
   /**
-   * Projects world coords (n*3) into a w x h viewport at vertical offset oy.
-   * The bounding sphere (centre, radius) is fitted every call, so panel resizes and panel-count
-   * changes need no extra handling: at zoom 1 its silhouette is exactly FILL of min(w, h) at any
-   * orientation. out = [sx, sy, k] per node, k = perspective scale (1 at the sphere centre).
+   * Rotates world coords (n*3) about the bounding-sphere centre and projects with mild perspective.
+   * out = [x, y, k] per body in WORLD units (not pixels): x right, y down, k = perspective scale
+   * (1 at the centre). The caller scales and positions them.
    */
-  project(coords: Float32Array, centre: readonly number[], radius: number, w: number, h: number, oy: number, out: Float32Array) {
+  project(coords: Float32Array, centre: readonly number[], radius: number, out: Float32Array) {
     const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw);
     const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
-    const R = Math.max(radius, 1e-6);
-    const dist = DIST_FACTOR * R;
-    // sphere silhouette radius on screen = unit * dist * R / sqrt(dist^2 - R^2)  ==  FILL * min(w, h) / 2
-    const unit = (this.zoom * FILL * Math.min(w, h) * 0.5 * Math.sqrt(dist * dist - R * R)) / (dist * R);
-    const cx0 = w / 2, cy0 = oy + h / 2;
+    const dist = DIST_FACTOR * Math.max(radius, 1e-6);
     for (let i = 0, n = coords.length / 3; i < n; i++) {
       const x = coords[3 * i] - centre[0], y = coords[3 * i + 1] - centre[1], z = coords[3 * i + 2] - centre[2];
       const x1 = cy * x + sy * z;
@@ -43,8 +41,8 @@ export class Camera {
       const y2 = cp * y - sp * z1;
       const z2 = sp * y + cp * z1;
       const k = dist / (dist + z2);
-      out[3 * i] = cx0 + x1 * unit * k;
-      out[3 * i + 1] = cy0 + y2 * unit * k;
+      out[3 * i] = x1 * k;
+      out[3 * i + 1] = y2 * k;
       out[3 * i + 2] = k;
     }
   }

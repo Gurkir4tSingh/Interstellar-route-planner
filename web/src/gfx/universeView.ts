@@ -16,6 +16,8 @@ const BUCKET_ALPHA = [0.34, 0.25, 0.17, 0.11];
 const LOD_N = 800;                                      // above this: crosses instead of polygons
 const MARKER = 2;                                       // start ship / goal ring size multiplier (findable at 1080p)
 const DIM_TO = 0.3;                                     // everything but the route dims to this alpha once a route is found
+const FIT_FILL = 0.85;                                  // the cloud fills this share of the free area (width and height)
+const FIT_TAU = 0.28;                                   // seconds: how quickly the fit follows the rotating cloud
 
 interface Bucket { a: Int32Array; b: Int32Array; alpha: number; dash: boolean }
 
@@ -82,12 +84,20 @@ export interface ViewFrame {
 
 export class UniverseView {
   private proj: Float32Array;
+  private raw: Float32Array;
   private lists: Int32Array[];
+  /** eased auto-fit: pixels per world unit and the world-space centre of the projected cloud */
+  private fit = { s: 1, cx: 0, cy: 0, t: 0, ready: false };
+  private box: [number, number, number, number] = [0, 0, 0, 0];
 
   constructor(readonly scene: Scene) {
     this.proj = new Float32Array(scene.n * 3);
+    this.raw = new Float32Array(scene.n * 3);
     this.lists = [0, 1, 2, 3].map(() => new Int32Array(scene.n));
   }
+
+  /** screen bounding box [left, top, right, bottom] of all bodies in the last render (css px, canvas space) */
+  bounds(): [number, number, number, number] { return this.box; }
 
   /** screen position (css px, canvas space) of a node from the last render */
   screen(i: number): [number, number] { return [this.proj[3 * i], this.proj[3 * i + 1]]; }
@@ -104,6 +114,40 @@ export class UniverseView {
     return best;
   }
 
+  /**
+   * Projects every body and fits the picture to the panel: the projected 2D bounding box of the
+   * bodies is scaled to FIT_FILL of the free area (w x h below the HUD band) and centred in it.
+   * Rotation changes that box, so the scale and centre are eased (no jumps). Wheel zoom multiplies on top.
+   */
+  private fitTo(cam: Camera, w: number, h: number, oy: number, time: number) {
+    const sc = this.scene, R = this.raw, P = this.proj, n = sc.n;
+    cam.project(sc.coords, sc.centre, sc.radius, R);
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let i = 0; i < n; i++) {
+      const x = R[3 * i], y = R[3 * i + 1];
+      if (x < x0) x0 = x; if (x > x1) x1 = x;
+      if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+    const bw = Math.max(x1 - x0, 1e-6), bh = Math.max(y1 - y0, 1e-6);
+    const target = Math.min((FIT_FILL * w) / bw, (FIT_FILL * h) / bh);
+    const fit = this.fit;
+    const dt = Math.max(0, Math.min(0.1, time - fit.t));
+    const a = fit.ready ? 1 - Math.exp(-dt / FIT_TAU) : 1;           // first frame snaps, then ease
+    fit.s = Math.exp(Math.log(fit.ready ? fit.s : target) + (Math.log(target) - Math.log(fit.ready ? fit.s : target)) * a);
+    fit.cx = fit.ready ? fit.cx + ((x0 + x1) / 2 - fit.cx) * a : (x0 + x1) / 2;
+    fit.cy = fit.ready ? fit.cy + ((y0 + y1) / 2 - fit.cy) * a : (y0 + y1) / 2;
+    fit.t = time; fit.ready = true;
+    const k = fit.s * cam.zoom, ox = w / 2, oyc = oy + h / 2;
+    let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+    for (let i = 0; i < n; i++) {
+      const sx = ox + (R[3 * i] - fit.cx) * k, sy = oyc + (R[3 * i + 1] - fit.cy) * k;
+      P[3 * i] = sx; P[3 * i + 1] = sy; P[3 * i + 2] = R[3 * i + 2];
+      if (sx < l) l = sx; if (sx > r) r = sx;
+      if (sy < t) t = sy; if (sy > b) b = sy;
+    }
+    this.box = [l, t, r, b];
+  }
+
   private poly(ctx: CanvasRenderingContext2D, i: number, r: number, lod: boolean) {
     const x = this.proj[3 * i], y = this.proj[3 * i + 1];
     if (lod) { ctx.moveTo(x - r, y); ctx.lineTo(x + r, y); ctx.moveTo(x, y - r); ctx.lineTo(x, y + r); return; }
@@ -115,7 +159,7 @@ export class UniverseView {
 
   render(ctx: CanvasRenderingContext2D, w: number, h: number, oy: number, cam: Camera, f: ViewFrame) {
     const sc = this.scene, P = this.proj, n = sc.n;
-    cam.project(sc.coords, sc.centre, sc.radius, w, h, oy, P);       // viewport is [oy, oy + h) inside the canvas
+    this.fitTo(cam, w, h, oy, f.time);                               // viewport is [oy, oy + h) inside the canvas
     const lod = n > LOD_N;
     const r0 = Math.max(2.2, Math.min(11, 5.2 * Math.pow(300 / n, 0.25) * (Math.min(w, h) / 380)));
     const mk = MARKER * Math.max(0.85, Math.min(1.35, f.scale));

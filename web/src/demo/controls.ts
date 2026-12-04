@@ -197,10 +197,12 @@ export class Controls {
   // ---- algorithms --------------------------------------------------------------------------
   private paintAlgos() {
     this.algoBox.replaceChildren(...this.meta.algorithms.map((a) => {
-      const cb = el('input', { type: 'checkbox', checked: this.state.algorithms.includes(a.id), onchange: () => {
+      const cb = el('input', { type: 'checkbox', 'data-algo': a.id, checked: this.state.algorithms.includes(a.id), onchange: () => {
+        // keep the current order (a preset's order is deliberate); newly ticked algorithms go at the end
         const on = new Set(this.state.algorithms);
         cb.checked ? on.add(a.id) : on.delete(a.id);
-        this.state.algorithms = this.meta.algorithms.map((m) => m.id).filter((id) => on.has(id));
+        const kept = this.state.algorithms.filter((id) => on.has(id));
+        this.state.algorithms = [...kept, ...this.meta.algorithms.map((m) => m.id).filter((id) => on.has(id) && !kept.includes(id))];
         this.paintSingle(); this.h.onViewChange();
       } });
       return el('label', { className: 'check' }, cb, a.label);

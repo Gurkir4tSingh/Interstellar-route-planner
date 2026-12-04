@@ -107,6 +107,8 @@ export class Stage {
         const ref = this.run.reference;
         const ratio = res.found && ref.found && ref.cost ? (res.cost as number) / ref.cost : null;
         p.setModel(new RunModel(res, this.scene.n, this.run.start, this.scene), ratio, this.effect);
+      } else if (this.run) {
+        p.setNotRun(true);        // ticked after the run: say so instead of sitting at READY
       }
     }
     if (this.run) { this.start = this.run.start; this.goal = this.run.goal; }
