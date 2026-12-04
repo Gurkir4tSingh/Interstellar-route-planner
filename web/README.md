@@ -1,0 +1,136 @@
+# Interstellar Route Planner: web UI
+
+A presentation (`/`) and a live demo (`/demo`) for the SOFE 3720 project. **The browser only draws what
+the Python backend returns.** UCS, Greedy, A*, BFS and the universe generator stay our own Python code in
+the repo root; nothing here re-implements a search.
+
+```
+browser (Vite + TypeScript, plain DOM + Canvas 2D, GSAP + Lenis)
+   |  /api/meta  /api/universe  /api/run  /api/results  /api/experiments
+FastAPI (web/server)  --imports-->  search.py  universe.py  experiments.py   results/*.json
+```
+
+- **Presentation `/`**: a scroll-driven deck in the order of the grading rubric. Every number comes from `results/` or a live run.
+- **Demo `/demo`**: controls built from `/api/meta`, a race of synchronized panels, a results table, presets.
+
+## Set up once
+
+From the repo root (the folder with `search.py`):
+
+```
+cd web
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt        # Windows
+# .venv/bin/python -m pip install -r requirements.txt          # macOS / Linux
+npm install
+```
+
+## Run
+
+| command (in `web/`) | what it does |
+|---|---|
+| `npm run dev` | FastAPI on :8000 and the Vite dev server on :5173. Open http://localhost:5173 (hot reload for the frontend; **restart after editing Python**, the API does not auto-reload) |
+| `npm run serve` | builds the site, then FastAPI serves site + API on **:8000** (http://localhost:8000, demo at `/demo/`). Use this for recording |
+| `npm run stop` | stops the servers the launcher started (also works if you closed its terminal) |
+| `npm test` | `pytest` (course tests + web tests) then the TypeScript typecheck |
+| `PORT=8001 npm run serve` | another port, if 8000 is busy (PowerShell: `$env:PORT=8001; npm run serve`) |
+
+Re-run `python experiments.py` and `python analyze.py` in the repo root and **reload the page**: the charts,
+numbers and results sections update, nothing to rebuild.
+
+## Keys
+
+| presentation `/` | |
+|---|---|
+| `→` `←` (or PageDown/PageUp) | next / previous **beat** |
+| `Shift` + `→` `←` | next / previous **section** |
+| `D` | open the demo |
+| `H` | hide the header, progress bar and index |
+| `K` | **rehearsal timer**: elapsed time since you left the title, time left to 10:00, current section / total. `Shift+K` resets it |
+| `G` / `S` | glow / scanlines (both off by default) |
+
+| demo `/demo` | |
+|---|---|
+| `1`-`6` | load preset |
+| `Space` · `,` `.` · `R` | play/pause · step back/forward · reset |
+| click a panel · `Alt+1`-`6` · `Esc` | expand a panel · expand by number · back to the grid |
+| mouse wheel / pinch · `F` | zoom · fit |
+| drag | orbit (all panels share one camera) |
+| `H` | hide the sidebar (a drawer button on narrower screens) |
+| `T` | hide the caption and table, giving the race the full height |
+
+## Recording checklist (1920x1080)
+
+Before:
+1. `git pull`, then `cd web && npm test`. Everything must pass. If you changed experiments, run `python experiments.py && python analyze.py` first.
+2. `cd web && npm run serve`, then open **http://localhost:8000** in a fresh browser window.
+3. Browser zoom **100%** (`Ctrl+0`), **F11** fullscreen, close other tabs, mute notifications. Capture at 1920x1080.
+4. Rehearse with **`K`** (timer). The talk is 7-10 min plus a 3-5 min demo. Too long? Set `enabled: false` on a section in `src/sections/registry.ts` (or `exclude: ['distance']` on the results entry) and rebuild with `npm run serve`.
+5. Fill the remaining `TODO`s in `content/presentation.md` (they show highlighted on screen).
+
+While recording:
+- Press **`H`** to hide the chrome and **`K`** again to hide the timer. `G` and `S` stay off.
+- Presentation: `→` per beat. The race and the greedy shatter play as you scroll, so scroll forward, not back, through them.
+- Press **`D`** for the demo. `1`-`6` load presets; `T` gives the race the full height; Click a panel to expand it.
+
+After:
+- `Ctrl+C` in the terminal running `npm run serve`, or `npm run stop` from `web/`.
+- If something still answers on :8000 / :5173 (started another way):
+  Windows `Get-NetTCPConnection -LocalPort 8000,5173 -State Listen | Select OwningProcess` then `Stop-Process -Id <pid>`;
+  macOS/Linux `lsof -ti :8000,:5173` then `kill <pid>`.
+
+## How to add things
+
+**An algorithm** (appears in the demo and can be used in presets and experiments, no frontend edit)
+1. Implement it in `search.py`, returning a `Result`. If it has a `record_trace` option, append `(node, g, frontier_size, children)` per expansion, once per `expanded += 1`.
+2. Add it to `ALGO_LABEL` and to the `run_algo()` dispatch.
+3. `tests/test_trace.py` loops over every algorithm in `ALGO_LABEL` and checks `len(trace) == expanded`, so the trace requirement is enforced.
+
+**A universe parameter**: add the argument to `universe.generate_universe`, a range in `server/params.py` (`int`, `float` or `choice`) and the field in `UniverseParams` in `server/app.py`. The control appears.
+
+**An experiment**
+1. Add it to `conditions()` in `experiments.py`, re-run `python experiments.py && python analyze.py`.
+2. A results section appears automatically with the default charts. Give it its own copy with a block `<!-- section: result-<experiment> -->` in `content/presentation.md` (until then it shows a TODO).
+3. Optional: tune its charts with one entry in `EXPERIMENTS` in `src/charts/defs.ts`; add a column to `METRICS` there.
+
+**A presentation section**: one config object in `src/sections/registry.ts` (`kind`, `preset`, `beats`, `pin`) and a block `<!-- section: id -->` in `content/presentation.md`. Kinds: `title`, `problem`, `heuristic`, `race`, `chart`, `methodology`, `text`. A new kind is one module (see `src/sections/types.ts`) registered in `KINDS`.
+
+**A demo preset**: one object in `content/presets.json`. Add an `expect` block with the exact numbers: `web/server/tests/test_api.py` checks it against the Python code, so a preset cannot drift. Presets picked by a rule live in `scripts/find_presets.py`, which records the rule.
+
+**Copy and numbers**: all text is in `content/presentation.md` (sections `<!-- section: id -->`, captions `<!-- beat: name -->`, big numbers `stat: LABEL | {{token}}`). Numbers are written as tokens so they always come from real data:
+
+| token | source |
+|---|---|
+| `{{summary.hazard.heavy.greedy.mean_cost_ratio:x2}}` | a row of `results/summary.json` (`experiment.condition.algo.field`) |
+| `{{run.heavy-hazard.greedy.cost_ratio:x2}}` | the run of a preset (`presetId.algo.field`) |
+| `{{showcase.rank:d}}` · `{{experiments.seeds}}` | `results/showcase.json` · `experiments.py` |
+| `{{scene.h}}` | filled by the animated scene itself (heuristic and problem sections) |
+
+Formats: `x2` = 2 decimals + "x", `d` integer, `p0` value already a percentage, `P0` fraction → percent, `,1` thousands separators. `web/server/tests/test_content.py` fails if a token, section id or beat name no longer matches the data or the registry.
+
+**Colour**: the only colour is `--accent` in `src/styles/base.css`, used for the found route, the ship on it and the ROUTE FOUND stamp. Set it to `#fff` to remove colour.
+
+## Tests and visual checks
+
+- `npm test`: course tests, trace tests, API parity (the API returns exactly what `run_algo` and `main.py` print), preset expectations, copy validation, the heuristic scene (h <= h*, consistency, cross-checked with Dijkstra), and the typecheck.
+- `python web/scripts/visual_check.py http://localhost:8000` (needs `pip install playwright pillow` and `playwright install chromium`): 9 viewports from 600x800 to 2560x1440 including a 1536x730 laptop at 125% and 1440x900 at DPR 2, for both pages, plus reduced motion. It asserts no overflow, no HUD/universe overlap, no clipped text, DPR-correct canvases, no console errors, and that colour appears only where allowed. Screenshots go to `web/visual_out/`.
+
+## Layout of `web/`
+
+```
+server/    FastAPI: app.py, registry.py (meta), params.py (ranges), runner.py, universes.py, results.py, tests/
+content/   presentation.md (all copy), presets.json
+src/
+  core/      api, tokens, content parser, formats        gfx/      camera, renderer, playback, effects, scene canvas
+  demo/      controls, stage, panel, table, main          sections/ registry + one module per section kind
+  charts/    chart engine + metric/experiment registry    presentation/main.ts   scroll, keys, timer
+  type/      Hershey Simplex stroke font                  styles/   base, demo, presentation
+scripts/   dev.mjs (launcher), stop.mjs, find_presets.py, visual_check.py, vendor_hershey.py
+```
+
+## Notes
+
+- The search algorithms and metrics are unchanged. The only edit outside `web/` is the opt-in `record_trace` in `search.py` (off by default; `tests/test_trace.py` proves it changes no metric).
+- Designed for a 1920x1080 recording. Other sizes are usable and scale with `rem`, but are not pixel-matched.
+- The 2x2 race is height-limited at 1080p. `T` in the demo hides the table for larger universes.
+- Fonts: IBM Plex Mono (self-hosted via `@fontsource`); headings use Hershey Simplex stroke data (public domain) vendored from the MIT-licensed `hersheytext` package.

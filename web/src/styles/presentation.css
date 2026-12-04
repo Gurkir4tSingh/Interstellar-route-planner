@@ -1,0 +1,115 @@
+/*
+ * Presentation layout. Same scaling rules as the demo: everything is rem (1rem = 20px at 1920 wide).
+ *   >= 900px : each section is pinned for its beats; text column left, visual right
+ *   <  900px : one column, no pinning, scenes show their end state
+ *   <  700px : a note recommends a larger screen
+ * Keys: arrows = beats, Shift+arrows = sections, D demo, H hide chrome, G glow, S scanlines.
+ */
+body.pres { overflow-x: hidden; }
+
+.top {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 30; height: 2.9rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0 1.2rem; background: var(--bg); border-bottom: 1px solid var(--rule);
+}
+.top nav a { text-transform: uppercase; letter-spacing: 0.06em; }
+#brand { min-width: 0; overflow: hidden; }
+
+#narrow-note { display: none; margin: 2.9rem 0 0; padding: 0.4rem 1rem; border-bottom: 1px dashed var(--ink); font-size: 0.9rem; }
+
+#bar { position: fixed; top: 2.9rem; left: 0; height: 2px; width: 0; background: var(--ink); z-index: 31; }
+#hud {
+  position: fixed; left: 1.2rem; bottom: 0.7rem; z-index: 30; padding: 0.15rem 0.5rem;
+  background: var(--bg); border: 1px solid var(--rule); font-size: 0.85rem; letter-spacing: 0.08em; white-space: pre;
+}
+body.hide-chrome .top, body.hide-chrome #hud, body.hide-chrome #bar { display: none; }
+
+/* K: rehearsal timer (hidden by default; keep it off while recording) */
+#timer {
+  position: fixed; top: 3.4rem; right: 1.2rem; z-index: 40; padding: 0.4rem 0.7rem;
+  background: var(--bg); border: 1px solid var(--ink); font-size: 0.95rem; letter-spacing: 0.06em; line-height: 1.5; white-space: pre;
+}
+#timer.over { background: var(--ink); color: var(--bg); }
+
+/* sections */
+.sec { position: relative; border-bottom: 1px solid var(--rule-faint); }
+.sec.pinned { height: 100vh; overflow: hidden; }
+.sec-inner {
+  display: grid; grid-template-columns: minmax(19rem, 27rem) minmax(0, 1fr); gap: 1.4rem;
+  height: 100vh; padding: 3.6rem 1.4rem 2.6rem;
+}
+.sec:not(.pinned) .sec-inner { min-height: 100vh; height: auto; }
+.sec.single .sec-inner { grid-template-columns: minmax(0, 58rem); }
+.sec.single .sec-visual { display: none; }
+
+.sec-text { min-height: 0; display: flex; flex-direction: column; gap: 0.9rem; overflow-y: auto; scrollbar-width: none; }
+.kicker { margin: 0; color: var(--ink-dim); letter-spacing: 0.1em; font-size: 0.9rem; }
+.heading { margin: 0; font-weight: 400; }
+.heading svg { display: block; margin-bottom: 0.15rem; }
+.copy p { margin: 0 0 0.7rem; font-size: 1.05rem; line-height: 1.45; }
+.copy ul { margin: 0 0 0.7rem; padding-left: 1.1rem; font-size: 1.05rem; line-height: 1.45; }
+.copy li { margin-bottom: 0.25rem; }
+.copy strong { font-weight: 500; text-decoration: underline; text-underline-offset: 0.2rem; }
+.todo { outline: 1px dashed var(--ink); outline-offset: 0.15rem; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.8rem; }
+.stat { border-left: 2px solid var(--ink); padding-left: 0.6rem; }
+.stat-label { font-size: 0.8rem; color: var(--ink-dim); letter-spacing: 0.06em; line-height: 1.25; }
+.stat-value { min-height: 2.4rem; }
+
+.beat-caption {
+  margin: auto 0 0; padding: 0.6rem 0.8rem; border-left: 2px solid var(--ink);
+  font-size: 1.1rem; line-height: 1.4; min-height: 4.4rem;
+}
+.beat-caption:empty { display: none; }
+
+.sec-visual { position: relative; min-height: 0; min-width: 0; filter: var(--glow); }
+.scene-canvas { position: absolute; inset: 0; touch-action: pan-y; cursor: grab; }
+
+/* race panels (same look as the demo) */
+.stage-host { position: absolute; inset: 0; display: grid; gap: 0.6rem; }
+.panel { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.panel-canvas { position: absolute; inset: 0; touch-action: pan-y; }
+
+/* charts */
+.sec[data-kind='experiment'] .sec-visual, .sec[data-kind='chart'] .sec-visual { display: flex; flex-direction: column; justify-content: center; gap: 0.8rem; }
+.chart-tabs { flex-wrap: wrap; }
+.chart-tabs button { flex: 1 1 auto; font-size: 0.85rem; padding: 0.25rem 0.5rem; }
+.chart-host { min-height: 0; }
+svg.chart { display: block; width: 100%; height: auto; max-height: 100%; }
+svg.chart text { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* methodology table */
+.sec[data-kind='methodology'] .sec-visual { display: flex; flex-direction: column; justify-content: center; gap: 1rem; }
+table.method { width: 100%; border-collapse: collapse; }
+table.method th { text-align: left; font-weight: 500; font-size: 0.85rem; letter-spacing: 0.08em; padding: 0.2rem 0.6rem 0.4rem 0; border-bottom: 1px solid var(--ink); }
+table.method td { padding: 0.55rem 0.6rem 0.55rem 0; border-bottom: 1px solid var(--rule-faint); font-size: 1rem; vertical-align: top; white-space: pre-wrap; transition: opacity 0.25s; }
+table.method tr { transition: opacity 0.25s; }
+.base-line { margin: 0; color: var(--ink-dim); font-size: 0.9rem; }
+
+/* optional looks */
+body.glow { --glow: drop-shadow(0 0 2px rgba(255, 255, 255, 0.5)); }
+body.scan::after {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 60;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='4' height='1' fill='%23fff' fill-opacity='0.07'/%3E%3C/svg%3E");
+}
+
+/* below 900px: one column, nothing pinned */
+@media (max-width: 899px) {
+  .sec-inner, .sec:not(.pinned) .sec-inner { display: block; height: auto; min-height: 0; padding: 3.6rem 1rem 1.6rem; }
+  .sec-text { overflow: visible; margin-bottom: 1rem; }
+  .sec-visual { height: clamp(20rem, 70vw, 34rem); }
+  .sec[data-kind='race'] .sec-visual { height: auto; }
+  .stage-host { position: static; display: flex; flex-direction: column; }
+  .stage-host .panel { flex: none; height: clamp(17rem, 62vw, 26rem); }
+  .sec[data-kind='experiment'] .sec-visual, .sec[data-kind='chart'] .sec-visual { height: auto; }
+  .sec[data-kind='methodology'] .sec-visual { height: auto; overflow-x: auto; }
+  .beat-caption { margin-top: 0.8rem; }
+  #hud { font-size: 0.75rem; }
+}
+@media (max-width: 699px) { #narrow-note { display: block; } }
+
+/* short windows: the sticky text column may scroll rather than crowd the visual */
+@media (max-height: 760px) and (min-width: 900px) {
+  .copy p, .copy ul { font-size: 0.95rem; }
+}

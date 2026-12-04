@@ -1,0 +1,69 @@
+/* Asteroids (1979) vector-display look: black, white, 1px rules, hard edges. No fills, no gradients. */
+:root {
+  --bg: #000;
+  --ink: #fff;
+  --ink-dim: rgba(255, 255, 255, 0.72);    /* secondary text: never lower than this */
+  --rule: rgba(255, 255, 255, 0.55);
+  --rule-faint: rgba(255, 255, 255, 0.22);
+
+  /*
+   * THE ONLY COLOUR: P1 phosphor green. Used for exactly three things (see src/gfx/theme.ts):
+   * the found route line, the ship while it flies that route, and the "ROUTE FOUND" stamp.
+   * Change it here, or set it to #fff to remove colour entirely.
+   */
+  --accent: #33ff66;
+
+  --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --glow: none;                            /* G toggles: drop-shadow(0 0 2px rgba(255,255,255,.5)) */
+  color-scheme: dark;
+}
+
+/*
+ * Fluid root size: 20px at 1920 wide (the 1080p recording layout), scaling with the viewport.
+ * Everything is in rem, so type, rules, controls, HUD and markers scale together. Canvas strokes are
+ * in CSS px and canvases render at devicePixelRatio (max 2), so line weight is the same on every screen.
+ */
+html { font-size: clamp(13px, 1.0417vw, 28px); }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+}
+/* body only: a `font` shorthand on <html> would reset the fluid root font-size above to 16px */
+body {
+  font: 400 1rem/1.4 var(--mono);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--ink); }
+a:hover { background: var(--ink); color: var(--bg); }
+
+button, input, select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  padding: 0.15rem 0.45rem;
+  margin: 0;
+}
+button { cursor: pointer; text-transform: uppercase; letter-spacing: 0.04em; }
+button:hover:not(:disabled), button.on { background: var(--ink); color: var(--bg); }
+button:disabled { opacity: 0.5; cursor: default; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+input[type='range'] { accent-color: #fff; padding: 0; border: 0; height: 1.1rem; }
+input[type='checkbox'] { accent-color: #fff; width: 1rem; height: 1rem; padding: 0; vertical-align: -0.2rem; margin-right: 0.5rem; }
+select { padding: 0.15rem 0.3rem; }
+
+.stroke-text { display: block; color: var(--ink); overflow: visible; max-width: 100%; height: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; }
+}

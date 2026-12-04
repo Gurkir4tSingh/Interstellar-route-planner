@@ -36,6 +36,8 @@ class Result:
     time_ms: float
     path: list = field(default_factory=list)
     explored: set = field(default_factory=set)
+    # opt-in (record_trace=True): one (node, g, frontier_size, children) per expansion, in order
+    trace: list = field(default_factory=list)
 
 
 def heuristic_table(U: Universe, goal: int, weight: float = 1.0) -> list:
@@ -53,7 +55,7 @@ def _build_path(parent: dict, node: int) -> list:
 
 def best_first(U: Universe, start: int, goal: int, mode: str,
                h_weight: float = 1.0, record_explored: bool = False,
-               label: str | None = None) -> Result:
+               label: str | None = None, record_trace: bool = False) -> Result:
     """Generic best-first graph search.
 
     mode = 'ucs'    : priority f = g
@@ -77,6 +79,7 @@ def best_first(U: Universe, start: int, goal: int, mode: str,
     frontier = [(key(0.0, start), next(tie), start)]
     closed = set()
     expanded, generated, max_frontier = 0, 1, 1
+    trace = [] if record_trace else None
 
     found_node = None
     while frontier:
@@ -87,8 +90,11 @@ def best_first(U: Universe, start: int, goal: int, mode: str,
         expanded += 1
         if u == goal:
             found_node = u
+            if trace is not None:
+                trace.append((u, g_cost[u], len(frontier), []))
             break
         gu = g_cost[u]
+        kids = [] if trace is not None else None
         for v, c in adj[u]:
             if v in closed:
                 continue
@@ -102,6 +108,10 @@ def best_first(U: Universe, start: int, goal: int, mode: str,
             parent[v] = u
             heapq.heappush(frontier, (key(ng, v), next(tie), v))
             generated += 1
+            if kids is not None:
+                kids.append(v)
+        if trace is not None:
+            trace.append((u, gu, len(frontier), kids))
         if len(frontier) > max_frontier:
             max_frontier = len(frontier)
 
@@ -109,13 +119,14 @@ def best_first(U: Universe, start: int, goal: int, mode: str,
     name = label or {"ucs": "ucs", "greedy": "greedy", "astar": "astar"}[mode]
     if found_node is None:
         return Result(name, False, float("inf"), 0, expanded, generated, max_frontier, elapsed,
-                      explored=set(closed) if record_explored else set())
+                      explored=set(closed) if record_explored else set(), trace=trace or [])
     path = _build_path(parent, goal)
     return Result(name, True, g_cost[goal], len(path) - 1, expanded, generated, max_frontier,
-                  elapsed, path, set(closed) if record_explored else set())
+                  elapsed, path, set(closed) if record_explored else set(), trace or [])
 
 
-def bfs(U: Universe, start: int, goal: int, record_explored: bool = False) -> Result:
+def bfs(U: Universe, start: int, goal: int, record_explored: bool = False,
+        record_trace: bool = False) -> Result:
     """Breadth-first search: fewest hops, ignores edge costs (baseline)."""
     t0 = perf_counter()
     adj = U.adj
@@ -123,40 +134,48 @@ def bfs(U: Universe, start: int, goal: int, record_explored: bool = False) -> Re
     queue = deque([start])
     expanded, generated, max_frontier = 0, 1, 1
     closed = set()
+    trace = [] if record_trace else None
     found = start == goal
     while queue and not found:
         u = queue.popleft()
         closed.add(u)
         expanded += 1
+        kids = [] if trace is not None else None
         for v, _ in adj[u]:
             if v in parent:
                 continue
             parent[v] = u
             generated += 1
+            if kids is not None:
+                kids.append(v)
             if v == goal:                 # goal test at generation
                 found = True
                 break
             queue.append(v)
+        if trace is not None:
+            trace.append((u, 0.0, len(queue), kids))
         if len(queue) > max_frontier:
             max_frontier = len(queue)
     elapsed = (perf_counter() - t0) * 1000.0
     if not found:
         return Result("bfs", False, float("inf"), 0, expanded, generated, max_frontier, elapsed,
-                      explored=closed if record_explored else set())
+                      explored=closed if record_explored else set(), trace=trace or [])
     path = _build_path(parent, goal)
     return Result("bfs", True, U.path_cost(path), len(path) - 1, expanded, generated,
-                  max_frontier, elapsed, path, closed if record_explored else set())
+                  max_frontier, elapsed, path, closed if record_explored else set(), trace or [])
 
 
-def run_algo(name: str, U: Universe, start: int, goal: int, record_explored: bool = False) -> Result:
+def run_algo(name: str, U: Universe, start: int, goal: int, record_explored: bool = False,
+             record_trace: bool = False) -> Result:
     if name == "bfs":
-        return bfs(U, start, goal, record_explored)
+        return bfs(U, start, goal, record_explored, record_trace)
     if name in ("ucs", "greedy", "astar"):
-        return best_first(U, start, goal, name, record_explored=record_explored)
+        return best_first(U, start, goal, name, record_explored=record_explored,
+                          record_trace=record_trace)
     if name == "astar_h0":
         return best_first(U, start, goal, "astar", h_weight=0.0, label="astar_h0",
-                          record_explored=record_explored)
+                          record_explored=record_explored, record_trace=record_trace)
     if name == "astar_w2":
         return best_first(U, start, goal, "astar", h_weight=2.0, label="astar_w2",
-                          record_explored=record_explored)
+                          record_explored=record_explored, record_trace=record_trace)
     raise ValueError(f"unknown algorithm: {name}")

@@ -1,0 +1,140 @@
+/*
+ * Demo layout. Sizes are in rem (1rem = 20px at 1920 wide), so the whole page scales fluidly.
+ *   >= 1400px : sidebar inline (22rem); H hides it and the stage takes the full width
+ *   <  1400px : sidebar is a slide-out drawer (CONTROLS button or H)
+ *   <   900px : one column, the page scrolls; wheel-zoom needs Ctrl
+ *   <   700px : a note recommends a larger screen
+ */
+body.demo {
+  display: grid;
+  grid-template-columns: 22rem minmax(0, 1fr);
+  grid-template-rows: 2.9rem minmax(0, 1fr);
+  grid-template-areas: 'top top' 'ctl main';
+  overflow: hidden;
+}
+body.demo.hide-controls { grid-template-columns: 0 minmax(0, 1fr); }
+body.demo.hide-controls #controls { display: none; }
+
+.top {
+  grid-area: top;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--rule);
+  min-width: 0;
+}
+.top #title { min-width: 0; overflow: hidden; }
+.top nav { display: flex; align-items: center; gap: 1rem; white-space: nowrap; }
+.top nav a { text-transform: uppercase; letter-spacing: 0.06em; }
+#drawer { display: none; }
+
+#narrow-note {
+  display: none; margin: 0; padding: 0.4rem 1rem; border-bottom: 1px dashed var(--ink);
+  font-size: 0.9rem;
+}
+
+#controls {
+  grid-area: ctl;
+  overflow-y: auto;
+  padding: 0.3rem 1rem 1.2rem;
+  border-right: 1px solid var(--rule);
+  scrollbar-width: thin;
+  scrollbar-color: #fff #000;
+  background: var(--bg);
+}
+.group { margin: 0.7rem 0 0.9rem; }
+.group h2 {
+  margin: 0 0 0.4rem; padding-bottom: 0.2rem;
+  font-size: 1rem; font-weight: 500; letter-spacing: 0.1em;
+  border-bottom: 1px solid var(--rule);
+}
+.row { display: flex; align-items: center; flex-wrap: wrap; gap: 0.3rem 0.5rem; margin: 0.35rem 0; }
+.row label { min-width: 5.2rem; color: var(--ink-dim); }
+.row .num { width: 5.6rem; text-align: right; }
+.row .range { flex: 1 1 100%; width: 100%; }
+.row select { flex: 1; min-width: 0; text-transform: uppercase; }
+.row .small { padding: 0.1rem 0.4rem; }
+.pair .row label { min-width: 0; }
+.pair .row .num { width: 4.8rem; }
+.check { display: block; margin: 0.3rem 0; cursor: pointer; }
+.seg { display: flex; margin-bottom: 0.3rem; }
+.seg button { flex: 1; border-right-width: 0; }
+.seg button:last-child { border-right-width: 1px; }
+.hint { margin: 0.3rem 0 0; color: var(--ink-dim); }
+.presets { display: grid; gap: 0.3rem; }
+.preset { text-align: left; text-transform: none; letter-spacing: 0; display: flex; gap: 0.6rem; }
+.preset .key { min-width: 1.1rem; height: 1.3rem; align-self: flex-start; text-align: center; border: 1px solid currentColor; }
+.keylist { margin: 0; padding: 0; list-style: none; color: var(--ink-dim); font-size: 0.9rem; line-height: 1.5; }
+button.run { width: 100%; padding: 0.5rem; font-size: 1.1rem; letter-spacing: 0.1em; margin-top: 0.2rem; }
+.error { margin-top: 0.7rem; padding: 0.4rem 0.5rem; border: 2px dashed var(--ink); }
+
+main {
+  grid-area: main;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto auto auto;
+  min-width: 0; min-height: 0;
+}
+#stage { display: grid; gap: 0.6rem; padding: 0.6rem; min-height: 0; filter: var(--glow); }
+.panel { position: relative; min-width: 0; min-height: 0; overflow: hidden; cursor: zoom-in; }
+.panel.expanded { cursor: zoom-out; }
+.panel-canvas { position: absolute; inset: 0; touch-action: none; }
+
+#transport { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding: 0 0.6rem 0.3rem; }
+#transport button { min-width: 4.2rem; }
+#scrub { flex: 1; min-width: 6rem; }
+#stepinfo { min-width: 9.5rem; text-align: right; }
+#transport select { width: 4.9rem; }
+#caption { margin: 0; padding: 0.1rem 0.6rem 0.3rem; min-height: 1.4rem; }
+#info { margin: 0; padding: 0 0.6rem 0.3rem; color: var(--ink-dim); font-size: 0.9rem; }
+
+#table { padding: 0 0.6rem 0.6rem; overflow-x: auto; }
+#table table { width: 100%; border-collapse: collapse; }
+#table th {
+  text-align: right; font-weight: 500; font-size: 0.85rem; letter-spacing: 0.06em;
+  padding: 0.1rem 0.5rem 0.2rem; border-bottom: 1px solid var(--ink); white-space: nowrap;
+}
+#table th:first-child, #table td:first-child { text-align: left; padding-left: 0; }
+#table td { padding: 0.1rem 0.5rem; border-bottom: 1px solid var(--rule-faint); font-size: 1.05rem; white-space: nowrap; }
+#table td.n { text-align: right; }
+#table td.best { text-decoration: underline; text-underline-offset: 0.2rem; text-decoration-thickness: 2px; }
+#table tr.fail td { font-style: italic; }
+
+/* T: hide the caption and table so the race gets the whole stage height (bigger universes on camera) */
+body.hide-table #caption, body.hide-table #info, body.hide-table #table { display: none; }
+
+/* short windows (a browser with tabs on a laptop): keep the stage tall, let the table scroll below it */
+@media (max-height: 799px) and (min-width: 900px) {
+  main { display: block; overflow-y: auto; }
+  #stage { height: max(22rem, 74vh); }
+}
+
+/* ---- below 1400px: the sidebar becomes a slide-out drawer -------------------------------------- */
+@media (max-width: 1399px) {
+  body.demo { grid-template-columns: 0 minmax(0, 1fr); }
+  body.demo.hide-controls { grid-template-columns: 0 minmax(0, 1fr); }
+  body.demo.hide-controls #controls { display: block; }            /* hide-controls is a wide-screen concept */
+  #drawer { display: inline-block; }
+  #controls {
+    position: fixed; z-index: 20; left: 0; top: 2.9rem; bottom: 0;
+    width: min(22rem, 92vw);
+    transform: translateX(-102%);
+    transition: transform 0.18s ease-out;
+    box-shadow: none;
+  }
+  body.controls-open #controls { transform: none; }
+}
+
+/* ---- below 900px: one column, the page scrolls ------------------------------------------------- */
+@media (max-width: 899px) {
+  body.demo { display: block; height: auto; min-height: 100%; overflow: auto; }
+  .top { position: sticky; top: 0; z-index: 30; background: var(--bg); height: 2.9rem; }
+  main { display: block; }
+  #stage.stack { display: flex; flex-direction: column; }
+  #stage.stack .panel { flex: none; height: clamp(17rem, 62vw, 26rem); }
+  #stage.stack .panel.expanded { height: 78vh; }
+  #stepinfo { min-width: 0; flex: 1; text-align: left; }
+  #scrub { flex: 1 1 100%; order: 9; }
+}
+
+@media (max-width: 699px) {
+  #narrow-note { display: block; }
+}
