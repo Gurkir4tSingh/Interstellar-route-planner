@@ -1,7 +1,7 @@
 // One command to start both servers.
 //   npm run dev     FastAPI on :8000 + Vite dev server on :5173 (open http://localhost:5173)
 //   npm run serve   build, then FastAPI serves API + built site on :8000 (most reliable for recording)
-//   npm run stop    stop the servers this launcher started (works even if the terminal was closed)
+//   npm run stop    stop every server a launcher started (PORT=8001 npm run stop: only that one); works even if the terminal was closed
 //   npm test        pytest (repo + web) then the TypeScript typecheck
 // Ports: PORT=8001 npm run serve   (API/site port; the dev server proxies to it)
 import { spawn, spawnSync } from 'node:child_process';
@@ -18,7 +18,7 @@ if (!venvPy) console.warn('web/.venv not found, using `python` from PATH. See we
 const flag = process.argv[2];
 const apiPort = Number(process.env.PORT ?? 8000);
 const vitePort = 5173;
-const pidFile = join(web, '.run', 'servers.json');
+const pidFile = join(web, '.run', `servers-${apiPort}.json`);       // one record per launcher/port
 
 if (flag === '--test') {
   const t = spawnSync(py, ['-m', 'pytest', '-q'], { cwd: root, stdio: 'inherit' });
@@ -48,10 +48,15 @@ const run = (cmd, args, cwd, name, port, env = {}) => {
   c.on('exit', (code) => { console.log(`[${name}] exited (${code})`); shutdown(code ?? 0); });
   children.push(c);
   record[name] = { pid: c.pid, port };
+  writeRecord();
+};
+// read by `npm run stop`. Rewritten every 2 s so it self-heals if the file is ever deleted while we run.
+const writeRecord = () => {
   mkdirSync(dirname(pidFile), { recursive: true });
-  writeFileSync(pidFile, JSON.stringify({ launcher: process.pid, ...record }, null, 1));   // read by `npm run stop`
+  writeFileSync(pidFile, JSON.stringify({ launcher: process.pid, ...record }, null, 1));
 };
 let closing = false;
+setInterval(() => { if (!closing && Object.keys(record).length) writeRecord(); }, 2000);
 const shutdown = (code = 0) => {
   if (closing) return;
   closing = true;

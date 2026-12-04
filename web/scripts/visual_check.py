@@ -6,7 +6,7 @@
 
 For every viewport it asserts: no console errors, no horizontal page overflow, the controls are
 reachable (inline or via the drawer), every panel's HUD fits next to its status and the universe
-sphere starts below the HUD band (so they cannot overlap), canvases render at min(DPR, 2), and only
+cloud starts below the HUD band and fills ~85% of the free area (so they cannot overlap), canvases render at min(DPR, 2), and only
 the accent token is ever coloured. 1920x1080 additionally covers expand/zoom/fit and no-route.
 """
 import os
@@ -57,10 +57,14 @@ def layout_asserts(pg, tag):
     check(len(vis) > 0, f"{tag}: {len(vis)} visible panels")
     for p in vis:
         name = p["algo"]
-        check(p["sphere"]["cy"] - p["sphere"]["r"] >= p["band"] - 0.5, f"{tag}: {name} universe starts below the HUD band")
+        c = p["cloud"]
+        check(c["t"] >= p["band"] - 1, f"{tag}: {name} universe starts below the HUD band")
+        check(c["l"] >= -1 and c["r"] <= p["w"] + 1 and c["b"] <= p["h"] + 1, f"{tag}: {name} universe stays inside the panel")
         check(p["leftW"] + p["statusW"] + 2 * p["pad"] <= p["w"] + 0.5, f"{tag}: {name} HUD ({p['lines']} line) fits beside the status")
         check(p["band"] <= 0.5 * p["h"], f"{tag}: {name} HUD band {p['band']}px leaves room in a {p['h']}px panel")
-        check(p["sphere"]["r"] >= 40, f"{tag}: {name} universe radius {p['sphere']['r']:.0f}px")
+        # fitted to the projected bounding box: ~85% of the free area in its limiting dimension (eased, so a band)
+        check(0.55 <= p["fill"] <= 0.95, f"{tag}: {name} universe fills {p['fill']:.0%} of the free area")
+        check(p["state"] in ("done", "notrun"), f"{tag}: {name} panel state is {p['state']!r}, never 'ready' after a run")
 
 
 def presentation_checks(browser, w, h, dpr, reduced=False):
@@ -183,11 +187,11 @@ with sync_playwright() as pw:
             pg.screenshot(path=f"{OUT}/{tag}_expanded.png")
             pg.mouse.move(w / 2, h / 2)
             pg.mouse.wheel(0, -600); pg.wait_for_timeout(200)
-            z = pg.evaluate("window.__rp.zoom()")
+            z = max(pg.evaluate("window.__rp.zoom()"))                  # per-panel zooms
             check(z > 1.5, f"{tag}: wheel zooms in (zoom {z:.2f})")
             pg.screenshot(path=f"{OUT}/{tag}_zoomed.png")
             pg.keyboard.press("f"); pg.wait_for_timeout(100)
-            check(abs(pg.evaluate("window.__rp.zoom()") - 1) < 1e-6, f"{tag}: F resets zoom to fit")
+            check(all(abs(v - 1) < 1e-6 for v in pg.evaluate("window.__rp.zoom()")), f"{tag}: F resets zoom to fit")
             pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
             check(pg.evaluate("window.__rp.expanded()") is None, f"{tag}: Esc returns to the grid")
 

@@ -4,6 +4,7 @@ import { decodeText, Shatter } from '@/gfx/effects';
 import type { RunModel } from '@/gfx/playback';
 import { accent, uiScale } from '@/gfx/theme';
 import { Scene, UniverseView } from '@/gfx/universeView';
+import type { ZoomTarget } from '@/gfx/zoom';
 import { drawStrokeText, textWidth } from '@/type/hershey';
 
 const EXPLOSION_RATIO = 1.5;
@@ -11,6 +12,7 @@ const CALLOUT_MS = 2800;
 const HUD_CAP = 28;              // stroke-font cap height at the 1080p design size; scales with the root font size
 const EXPANDED_BOOST = 1.35;     // HUD is larger when a panel fills the stage
 const STAMP_CAP = 15;            // result stamp cap height at the 1080p design size
+const HUD_FLOOR = 18;            // narrow panels shrink the one-line HUD down to this cap height before it wraps
 
 const monoFont = (px: number) => `500 ${px}px "IBM Plex Mono", monospace`;
 const displayName = (label: string) => label.replace(/^[^(]+/, (s) => s.toUpperCase());   // keep "(2x h)" as is
@@ -23,13 +25,18 @@ interface Layout {
 }
 
 /** One algorithm's canvas. The HUD owns a reserved top band; the universe is fitted into the rest. */
-export class Panel {
+export class Panel implements ZoomTarget {
   readonly el = document.createElement('div');
   readonly canvas = document.createElement('canvas');
   private readonly ctx: CanvasRenderingContext2D;
   view: UniverseView | null = null;
   model: RunModel | null = null;
   expanded = false;
+  /** wheel/pinch zoom of THIS panel only (1 = fitted) */
+  zoom = 1;
+  /** a run exists but this algorithm is not in it (ticked after the run): shown as NOT RUN, never as READY */
+  notRun = false;
+  private lastPos = 0;
   private ratio: number | null = null;
   private effect = false;
   private fx: 'idle' | 'boom' | 'settled' = 'idle';
@@ -61,6 +68,8 @@ export class Panel {
 
   setExpanded(b: boolean) { this.expanded = b; this.computeLayout(); }
 
+  setNotRun(b: boolean) { this.notRun = b; this.computeLayout(); }
+
   private resize() {
     const r = this.el.getBoundingClientRect();
     const dpr = Math.min(2, window.devicePixelRatio || 1);          // sharp on retina/4K, capped for speed
@@ -81,23 +90,28 @@ export class Panel {
     // widest text this run can show: its final values (digits are fixed-width, so this is exact)
     const m = this.model;
     const ratioTxt = this.ratio !== null ? `  ${fixed(this.ratio, 2)}x` : '';
-    const statusTxt = m ? `DONE @ ${m.L}${ratioTxt}` : 'DONE @ 99';
+    const statusTxt = this.notRun ? 'PRESS RUN SEARCH' : m ? `DONE @ ${m.L}${ratioTxt}` : 'DONE @ 99';
     const frontTxt = m ? `FRONTIER ${m.res.max_frontier}` : 'FRONTIER 99';
     const statusW = Math.max(ctx.measureText(statusTxt).width, ctx.measureText(frontTxt).width);
     let cap = Math.max(16, HUD_CAP * s * big);
     const costTxt = m && m.found ? (m.res.cost as number).toFixed(1) : '-';
-    const worst = `${displayName(this.label)}  EXP ${m ? m.L : 99}  COST ${costTxt}`;
+    const worst = this.notRun
+      ? `${displayName(this.label)}  NOT RUN`
+      : `${displayName(this.label)}  EXP ${m ? m.L : 99}  COST ${costTxt}`;
     const avail = w - 2 * pad - statusW - 24 * s;
     let lines: 1 | 2 = 1;
     let leftW = textWidth(worst, cap);
     if (leftW > avail) {
+      // narrow panel: keep ONE line and shrink it, down to a small floor; wrap only if even that cannot fit
+      const floor = Math.max(14, HUD_FLOOR * s);
       const fit = (cap * avail) / leftW;
-      if (fit >= cap * 0.86) { cap = fit; leftW = avail; }          // shrink a little before wrapping
+      if (fit >= floor) { cap = fit; leftW = avail; }
       else {
         lines = 2;
-        const head = textWidth(`${displayName(this.label)}  EXP 9999`, cap);
-        if (head > avail) cap = (cap * avail) / head;
-        leftW = Math.min(avail, textWidth(`${displayName(this.label)}  EXP 9999`, cap));
+        cap = floor;
+        const head = `${displayName(this.label)}  EXP 9999`;
+        if (textWidth(head, cap) > avail) cap = Math.max(12, (cap * avail) / textWidth(head, cap));
+        leftW = Math.min(avail, textWidth(head, cap));
       }
     }
     const left = lines * cap + (lines - 1) * 8 * s;
@@ -108,9 +122,14 @@ export class Panel {
   /** for tests: where things are, so overlap can be asserted */
   layoutInfo() {
     const { w, h, lay } = this;
-    const vh = h - lay.band, r = 0.45 * Math.min(w, vh);
+    const free = h - lay.band;
+    const [l, t, r, b] = this.view ? this.view.bounds() : [0, 0, 0, 0];
+    const m = this.model;
+    const state = this.notRun ? 'notrun' : !m ? 'ready' : this.lastPos < m.L ? 'searching' : 'done';
     return { w, h, band: lay.band, cap: lay.cap, lines: lay.lines, leftW: lay.leftW, statusW: lay.statusW, pad: lay.pad,
-      sphere: { cx: w / 2, cy: lay.band + vh / 2, r }, hidden: this.el.hidden };
+      // the fitted cloud (screen bounding box) and how much of the free area it fills in its limiting dimension
+      cloud: { l, t, r, b }, fill: this.view ? Math.max((r - l) / w, (b - t) / free) : 0,
+      state, zoom: this.zoom, hidden: this.el.hidden };
   }
 
   private get boomed() { return this.effect && this.model?.found && (this.ratio ?? 0) > EXPLOSION_RATIO; }
@@ -136,6 +155,7 @@ export class Panel {
   render(pos: number, cam: Camera, now: number, start: number | null, goal: number | null) {
     const { ctx, w, h } = this;
     if (this.el.hidden || w < 40) return;
+    this.lastPos = pos;
     const dpr = this.canvas.width / w;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalAlpha = 1; ctx.setLineDash([]); ctx.shadowBlur = 0;
@@ -145,7 +165,7 @@ export class Panel {
     if (this.view) {
       const age = now - this.fxAt;
       const pathAlpha = this.fx === 'idle' || !this.boomed ? 1 : this.shatter && age < Shatter.LIFE_MS ? 0 : 0.35;
-      this.view.render(ctx, w, h - band, band, cam, { pos, model: m, start, goal, time: now / 1000, pathAlpha, scale: uiScale() });
+      this.view.render(ctx, w, h - band, band, cam, { pos, model: m, start, goal, time: now / 1000, pathAlpha, scale: uiScale(), zoom: this.zoom });
       if (this.shatter && !this.shatter.draw(ctx, now)) this.shatter = null;
     }
     this.hud(pos, now);
@@ -168,20 +188,22 @@ export class Panel {
     const s = uiScale();
 
     // top-right: status, then live frontier size
-    let status = 'READY';
+    // (a panel for an algorithm that is not in the run says NOT RUN: it never sits at READY after a run)
+    let status = this.notRun ? 'NOT RUN' : 'READY';
     if (m) {
       status = pos < m.L ? 'SEARCHING' : `DONE @ ${m.L}`;
       if (pos >= m.L && m.found && this.ratio !== null) status += `  ${fixed(this.ratio, 2)}x`;
     }
     this.mono(status, w - lay.pad, padY, 'right');
     if (m) this.mono(`FRONTIER ${m.frontierSize(pos)}`, w - lay.pad, padY + lay.mono * 1.3, 'right');
+    else if (this.notRun) this.mono('PRESS RUN SEARCH', w - lay.pad, padY + lay.mono * 1.3, 'right');
 
-    // top-left: one line, "UCS  EXP 81  COST 2442.1" (wraps the cost under the label on narrow panels)
+    // top-left: one line, "UCS  EXP 81  COST 2442.1". Narrow panels shrink it; it wraps only as a last resort.
     const done = m ? m.done(pos) : 0;
     let tail = '';
     if (m && pos >= m.L) tail = m.found ? `COST ${m.scoreCost(pos).toFixed(1)}` : 'COST -';
     else if (m) tail = 'COST -';
-    const head = `${displayName(this.label)}  EXP ${done}`;
+    const head = this.notRun ? `${displayName(this.label)}  NOT RUN` : `${displayName(this.label)}  EXP ${done}`;
     ctx.strokeStyle = '#fff'; ctx.globalAlpha = 1;
     const lw = Math.max(1.6, 2 * Math.min(1.3, s));
     if (lay.lines === 1) {

@@ -1,4 +1,5 @@
-import { Camera } from './camera';
+import { Camera, type WheelMode } from './camera';
+import { registerZoomTargets } from './zoom';
 
 /** A canvas that fills its host: DPR-aware (max 2), resize-safe, drawing only while on screen. */
 export class SceneCanvas {
@@ -10,13 +11,14 @@ export class SceneCanvas {
   private visible = true;
   private last = performance.now();
 
-  constructor(readonly host: HTMLElement, private onDraw: (ctx: CanvasRenderingContext2D, w: number, h: number, now: number) => void) {
+  constructor(readonly host: HTMLElement, private onDraw: (ctx: CanvasRenderingContext2D, w: number, h: number, now: number) => void, wheel: WheelMode = 'ctrl') {
     this.canvas.className = 'scene-canvas';
     host.append(this.canvas);
     this.ctx = this.canvas.getContext('2d')!;
     new ResizeObserver(() => this.resize()).observe(host);
     new IntersectionObserver((e) => { this.visible = e.some((x) => x.isIntersecting); }).observe(host);
-    this.camera.bind(this.canvas);
+    this.camera.bind(this.canvas, { wheel });          // presentation scenes: plain wheel scrolls the page, Ctrl+wheel zooms
+    registerZoomTargets(() => [this.camera]);
     requestAnimationFrame(this.frame);
   }
 
