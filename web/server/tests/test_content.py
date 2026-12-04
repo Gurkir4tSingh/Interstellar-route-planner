@@ -115,10 +115,11 @@ def test_no_leftover_unfinished_markers_except_todo():
         assert bad.lower() not in MD.lower()
 
 
-def test_todo_lines_are_reported_not_hidden():
-    todos = [l.strip() for l in MD.splitlines() if l.strip().startswith("TODO")]
-    print("\nTODOs left in presentation.md:", *todos, sep="\n  ")
-    assert todos, "expected visible TODOs for the team names and future work"
+def test_copy_has_no_todo_left():
+    """nothing in presentation.md may render as TODO (comments are not rendered, so they are ignored)"""
+    body = re.sub(r"<!--.*?-->", "", MD, flags=re.S)
+    todos = [l.strip() for l in body.splitlines() if "TODO" in l]
+    assert not todos, "unfinished copy would show on screen:\n  " + "\n  ".join(todos)
 
 
 def test_every_algorithm_in_all_runs_agree_on_solvability():
