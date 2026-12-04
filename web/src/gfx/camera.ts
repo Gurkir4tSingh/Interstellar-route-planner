@@ -1,4 +1,7 @@
-/** Orbit camera shared by every panel: drag to orbit, slow auto-rotation, perspective projection. */
+/** Orbit camera shared by every panel: drag to orbit, slow auto-rotation, auto-fit perspective projection. */
+export const FILL = 0.9;                 // the bounding sphere fills this share of the panel's smaller dimension
+const DIST_FACTOR = 3.5;                 // camera distance in bounding-sphere radii (mild perspective)
+
 export class Camera {
   yaw = 0.7;
   pitch = 0.5;
@@ -11,20 +14,21 @@ export class Camera {
   }
 
   /**
-   * Projects world coords (n*3) into a viewport of w x h at vertical offset oy.
-   * out = [sx, sy, k] per node, k = perspective scale (1 at the cube centre).
+   * Projects world coords (n*3) into a w x h viewport at vertical offset oy.
+   * The bounding sphere (centre, radius) is fitted every call, so panel resizes and panel-count
+   * changes need no extra handling: its silhouette is exactly FILL of min(w, h) at any orientation.
+   * out = [sx, sy, k] per node, k = perspective scale (1 at the sphere centre).
    */
-  project(coords: Float32Array, size: number, w: number, h: number, oy: number, out: Float32Array) {
+  project(coords: Float32Array, centre: readonly number[], radius: number, w: number, h: number, oy: number, out: Float32Array) {
     const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw);
     const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
-    const c = size / 2;
-    const dist = 2.4 * size;
-    // Fit a sphere of radius 0.72*size (the cube's half diagonal is 0.87, but bodies are uniform in
-    // the cube so corners are sparse): fills the panel without shrinking for the worst orientation.
-    const unit = (Math.min(w, h) * 0.5) / (0.72 * size);
+    const R = Math.max(radius, 1e-6);
+    const dist = DIST_FACTOR * R;
+    // sphere silhouette radius on screen = unit * dist * R / sqrt(dist^2 - R^2)  ==  FILL * min(w, h) / 2
+    const unit = (FILL * Math.min(w, h) * 0.5 * Math.sqrt(dist * dist - R * R)) / (dist * R);
     const cx0 = w / 2, cy0 = oy + h / 2;
     for (let i = 0, n = coords.length / 3; i < n; i++) {
-      const x = coords[3 * i] - c, y = coords[3 * i + 1] - c, z = coords[3 * i + 2] - c;
+      const x = coords[3 * i] - centre[0], y = coords[3 * i + 1] - centre[1], z = coords[3 * i + 2] - centre[2];
       const x1 = cy * x + sy * z;
       const z1 = -sy * x + cy * z;
       const y2 = cp * y - sp * z1;

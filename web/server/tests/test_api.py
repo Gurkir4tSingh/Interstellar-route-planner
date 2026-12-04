@@ -170,3 +170,25 @@ def test_caption_live_tokens_reference_real_algorithms_and_fields():
         for algo, field in re.findall(r"\{\{live\.([^.}:]+)\.([^}:]+)(?::[^}]*)?\}\}", p["caption"]):
             assert algo in p["algorithms"], (p["id"], algo)
             assert field in LIVE_FIELDS, (p["id"], field)
+
+
+def test_inadmissible_heuristic_preset():
+    p = next(x for x in PRESETS if x["id"] == "inadmissible-heuristic")
+    assert p["algorithms"] == ["ucs", "astar", "astar_w2", "astar_h0"]
+    r = run_preset(p, trace=False)["results"]
+    assert r["astar"]["cost"] == pytest.approx(r["ucs"]["cost"], abs=1e-9)        # admissible: optimal
+    assert r["astar_h0"]["cost"] == pytest.approx(r["ucs"]["cost"], abs=1e-9)     # h=0 is UCS
+    assert r["astar_h0"]["expanded"] == r["ucs"]["expanded"]
+    assert r["astar_w2"]["cost"] / r["ucs"]["cost"] >= 1.03                       # visible gap
+    assert r["astar_w2"]["expanded"] < r["astar"]["expanded"]                     # the payoff
+    assert "{{live.astar_w2.cost_ratio" in p["caption"] and "{{live.astar_w2.expanded" in p["caption"]
+
+
+def test_find_presets_rules_reproduce_presets():
+    """The scripts that chose the seeds still choose them (guards against drifting rules/code)."""
+    sys.path.insert(0, os.path.join(ROOT, "web", "scripts"))
+    import find_presets
+    want = {x["id"]: x for x in PRESETS}
+    inad = find_presets.inadmissible()
+    assert inad[1] == want["inadmissible-heuristic"]["universe"]["seed"]
+    assert (inad[2], inad[3]) == (want["inadmissible-heuristic"]["start"], want["inadmissible-heuristic"]["goal"])

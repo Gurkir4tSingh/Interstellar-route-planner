@@ -13,6 +13,7 @@ import { FLASH_STEPS, type CostLookup, type RunModel } from './playback';
 const HAZARD_CUTS = [1.5, 2, 3];                       // bucket edges by hazard multiplier
 const BUCKET_ALPHA = [0.34, 0.25, 0.17, 0.11];
 const LOD_N = 800;                                      // above this: crosses instead of polygons
+const MARKER = 2;                                       // start ship / goal ring size multiplier (findable at 1080p)
 
 interface Bucket { a: Int32Array; b: Int32Array; alpha: number; dash: boolean }
 
@@ -22,6 +23,9 @@ export class Scene implements CostLookup {
   readonly size: number;
   readonly coords: Float32Array;
   readonly blocked: Uint8Array;
+  /** bounding sphere of the bodies: the camera orbits and fits this */
+  readonly centre: [number, number, number];
+  readonly radius: number;
   readonly buckets: Bucket[];
   private readonly costs = new Map<number, number>();
 
@@ -32,6 +36,12 @@ export class Scene implements CostLookup {
     U.coords.forEach((c, i) => this.coords.set(c, 3 * i));
     this.blocked = new Uint8Array(U.n);
     for (const b of U.blocked) this.blocked[b] = 1;
+    const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    for (const c of U.coords) for (let a = 0; a < 3; a++) { lo[a] = Math.min(lo[a], c[a]); hi[a] = Math.max(hi[a], c[a]); }
+    this.centre = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2];
+    let r2 = 0;
+    for (const c of U.coords) r2 = Math.max(r2, (c[0] - this.centre[0]) ** 2 + (c[1] - this.centre[1]) ** 2 + (c[2] - this.centre[2]) ** 2);
+    this.radius = Math.sqrt(r2);
     const lists: number[][] = BUCKET_ALPHA.map(() => []);
     for (const [a, b, c, hz] of U.edges) {
       this.costs.set(a * U.n + b, c);
@@ -97,7 +107,7 @@ export class UniverseView {
 
   render(ctx: CanvasRenderingContext2D, w: number, h: number, oy: number, cam: Camera, f: ViewFrame) {
     const sc = this.scene, P = this.proj, n = sc.n;
-    cam.project(sc.coords, sc.size, w, h, oy, P);       // viewport is [oy, oy + h) inside the canvas
+    cam.project(sc.coords, sc.centre, sc.radius, w, h, oy, P);       // viewport is [oy, oy + h) inside the canvas
     const lod = n > LOD_N;
     const r0 = Math.max(2.2, Math.min(11, 5.2 * Math.pow(300 / n, 0.25) * (Math.min(w, h) / 380)));
     const rOf = (i: number) => r0 * Math.min(1.35, Math.max(0.7, P[3 * i + 2]));
@@ -231,18 +241,18 @@ export class UniverseView {
       const gx = P[3 * f.goal], gy = P[3 * f.goal + 1];
       const pulse = 0.5 + 0.5 * Math.sin(f.time * 4);
       ctx.globalAlpha = 1; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(gx, gy, r0 * (1.7 + 0.7 * pulse), 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(gx, gy, r0 * (MARKER * 1.7 + MARKER * 0.7 * pulse), 0, Math.PI * 2); ctx.stroke();
       ctx.globalAlpha = 0.9;
-      ctx.beginPath(); ctx.arc(gx, gy, r0 * 0.9, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(gx, gy, r0 * MARKER * 0.9, 0, Math.PI * 2); ctx.stroke();
     }
     // start marker stays behind when the ship leaves
     if (f.start !== null) {
-      ctx.globalAlpha = 0.9; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.arc(P[3 * f.start], P[3 * f.start + 1], r0 * 0.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 0.9; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(P[3 * f.start], P[3 * f.start + 1], r0 * MARKER * 0.5, 0, Math.PI * 2); ctx.stroke();
     }
     // ship: small triangle
     if (haveShip) {
-      const s = r0 * 1.9;
+      const s = r0 * MARKER * 1.9;
       ctx.save();
       ctx.translate(shipX, shipY); ctx.rotate(heading);
       ctx.globalAlpha = 1; ctx.lineWidth = 1.8; ctx.fillStyle = '#000';

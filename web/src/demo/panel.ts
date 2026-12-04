@@ -1,15 +1,17 @@
-import { cost as fmtCost, fixed } from '@/core/format';
+import { fixed } from '@/core/format';
 import type { Camera } from '@/gfx/camera';
 import { decodeText, Shatter } from '@/gfx/effects';
 import type { RunModel } from '@/gfx/playback';
 import { Scene, UniverseView } from '@/gfx/universeView';
 import { drawStrokeText, textWidth } from '@/type/hershey';
 
-const HUD_H = 104;
 const EXPLOSION_RATIO = 1.5;
 const CALLOUT_MS = 2800;
+const HUD_CAP = 28;              // stroke-font cap height, px
+const HUD_CAP_MIN = 24;          // below this the cost wraps to a second line instead of shrinking
+const MONO = '500 20px "IBM Plex Mono", monospace';
 
-/** One algorithm's canvas: universe view + arcade HUD + effects. */
+/** One algorithm's canvas: the universe fills the panel; the HUD is overlaid on top of it. */
 export class Panel {
   readonly el = document.createElement('div');
   readonly canvas = document.createElement('canvas');
@@ -87,48 +89,67 @@ export class Panel {
     if (this.view) {
       const age = now - this.fxAt;
       const pathAlpha = this.fx === 'idle' || !this.boomed ? 1 : this.shatter && age < Shatter.LIFE_MS ? 0 : 0.35;
-      this.view.render(ctx, w, h - HUD_H, HUD_H, cam, { pos, model: m, start, goal, time: now / 1000, pathAlpha });
+      this.view.render(ctx, w, h, 0, cam, { pos, model: m, start, goal, time: now / 1000, pathAlpha });
       if (this.shatter && !this.shatter.draw(ctx, now)) this.shatter = null;
     }
     this.hud(pos, now);
-    this.chrome();
+    this.corners();
+  }
+
+  /** mono text with a black halo so it reads over the line art */
+  private mono(text: string, x: number, y: number, align: CanvasTextAlign) {
+    const { ctx } = this;
+    ctx.font = MONO; ctx.textBaseline = 'top'; ctx.textAlign = align;
+    ctx.lineWidth = 6; ctx.lineJoin = 'round'; ctx.strokeStyle = '#000'; ctx.strokeText(text, x, y);
+    ctx.fillStyle = '#fff'; ctx.globalAlpha = 1; ctx.fillText(text, x, y);
   }
 
   private hud(pos: number, now: number) {
-    const { ctx, w } = this;
+    const { ctx, w, h } = this;
     const m = this.model;
     const pad = 16;
-    const cap = w < 520 ? 24 : 28;
-    ctx.strokeStyle = '#fff'; ctx.globalAlpha = 1;
-    drawStrokeText(ctx, this.label.toUpperCase(), pad, 14, 32, { lineWidth: 2.2 });
 
-    ctx.fillStyle = '#fff'; ctx.font = '500 20px "IBM Plex Mono", monospace'; ctx.textBaseline = 'top'; ctx.textAlign = 'right';
-    let status = 'READY', front = '';
+    // top-right status
+    let status = 'READY';
     if (m) {
-      front = `FRONTIER ${m.frontierSize(pos)}`;
       status = pos < m.L ? 'SEARCHING' : `DONE @ ${m.L}`;
       if (pos >= m.L && m.found && this.ratio !== null) status += `  ${fixed(this.ratio, 2)}x`;
     }
-    ctx.fillText(front, w - pad, 12);
-    ctx.fillText(status, w - pad, 36);
-    ctx.textAlign = 'left';
+    this.mono(status, w - pad, 16, 'right');
+    ctx.font = MONO;
+    const statusW = ctx.measureText(status).width;
 
+    // top-left: one line, "UCS  EXP 81  COST 2442.1"
     const done = m ? m.done(pos) : 0;
-    drawStrokeText(ctx, `EXP ${done}`, pad, 63, cap, { lineWidth: 2 });
-    let right = '';
-    if (m && !m.found && pos >= m.L) right = 'NO ROUTE';
-    else if (m && m.found && pos >= m.L) right = `COST ${fmtCost(m.scoreCost(pos))}`;
-    else if (m) right = 'COST -';
-    drawStrokeText(ctx, right, w - pad, 63, cap, { align: 'right', lineWidth: 2 });
+    let tail = '';
+    if (m && !m.found && pos >= m.L) tail = 'NO ROUTE';
+    else if (m && m.found && pos >= m.L) tail = `COST ${m.scoreCost(pos).toFixed(1)}`;
+    else if (m) tail = 'COST -';
+    const name = this.label.replace(/^[^(]+/, (s) => s.toUpperCase());      // "A* (2x h)": keep the 2x h as is
+    const head = `${name}  EXP ${done}`;
+    const full = tail ? `${head}  ${tail}` : head;
+    const avail = w - 2 * pad - statusW - 24;
+    const nat = textWidth(full, HUD_CAP);
+    ctx.strokeStyle = '#fff'; ctx.globalAlpha = 1;
+    const cap = nat <= avail ? HUD_CAP : Math.max(HUD_CAP_MIN, (HUD_CAP * avail) / nat);
+    if (textWidth(full, cap) <= avail) {
+      drawStrokeText(ctx, full, pad, 12, cap, { lineWidth: 2, halo: 6 });
+    } else {                                  // narrow panel: cost wraps under the label
+      drawStrokeText(ctx, head, pad, 12, HUD_CAP_MIN, { lineWidth: 2, halo: 6 });
+      drawStrokeText(ctx, tail, pad, 12 + HUD_CAP_MIN + 10, HUD_CAP_MIN, { lineWidth: 2, halo: 6 });
+    }
+
+    // bottom-left: frontier size (space complexity, live)
+    if (m) this.mono(`FRONTIER ${m.frontierSize(pos)}`, pad, h - 36, 'left');
 
     // big call-out: "2.37x OPTIMAL" or "NO ROUTE", decoding in, then fading so the scene is visible
     const calloutAge = now - this.fxAt;
     if (m && this.fx === 'boom' && calloutAge < CALLOUT_MS) {
       const text = !m.found ? 'NO ROUTE' : `${fixed(this.ratio ?? 0, 2)}x OPTIMAL`;
-      const shown = decodeText(text, (now - this.fxAt - 250) / 650);
-      const capB = Math.min(52, Math.floor((w - 80) / (textWidth(text, 1))));
+      const shown = decodeText(text, (calloutAge - 250) / 650);
+      const capB = Math.min(52, Math.floor((w - 80) / textWidth(text, 1)));
       const tw = textWidth(text, capB);
-      const cx = w / 2, cy = HUD_H + (this.h - HUD_H) / 2;
+      const cx = w / 2, cy = h / 2;
       const fade = Math.min(1, (CALLOUT_MS - calloutAge) / 400);
       ctx.fillStyle = '#000'; ctx.globalAlpha = 0.9 * fade;
       ctx.fillRect(cx - tw / 2 - 22, cy - capB / 2 - 18, tw + 44, capB + 36);
@@ -139,12 +160,10 @@ export class Panel {
     }
   }
 
-  /** panel border: HUD rule + corner brackets */
-  private chrome() {
+  /** corner brackets, the only panel chrome */
+  private corners() {
     const { ctx, w, h } = this;
-    ctx.globalAlpha = 0.5; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(0, HUD_H - 0.5); ctx.lineTo(w, HUD_H - 0.5); ctx.stroke();
-    ctx.globalAlpha = 1; ctx.lineWidth = 1.5;
+    ctx.globalAlpha = 1; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.setLineDash([]);
     const b = 16, o = 1;
     ctx.beginPath();
     ctx.moveTo(o, b); ctx.lineTo(o, o); ctx.lineTo(b, o);

@@ -19,7 +19,7 @@ const SPEEDS = [1, 2, 5, 10, 20, 50, 100, 200];
 async function main() {
   $('title').append(strokeTextSVG('ROUTE PLANNER DEMO', 28));
 
-  const presets = presetsJson as Preset[];
+  const presets = presetsJson as unknown as Preset[];       // shape is checked by web/server/tests/test_api.py
   const [meta, summary, showcase] = await Promise.all([
     api.meta(),
     api.results<Record<string, unknown>[]>('summary.json').catch(() => []),
@@ -157,6 +157,7 @@ async function main() {
     else if (e.key === '.') stage.step(1);
     else if (e.key === ',') stage.step(-1);
     else if (e.key === 'r' || e.key === 'R') stage.reset();
+    else if (e.key === 'h' || e.key === 'H') document.body.classList.toggle('hide-controls');   // clean recording
     else if (/^[1-9]$/.test(e.key) && presets[Number(e.key) - 1]) applyPreset(presets[Number(e.key) - 1]);
   });
 

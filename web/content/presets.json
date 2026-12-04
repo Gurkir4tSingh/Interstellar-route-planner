@@ -68,6 +68,23 @@
     }
   },
   {
+    "id": "inadmissible-heuristic",
+    "title": "Inadmissible heuristic, seed 2425",
+    "caption": "h = 2d overestimates the remaining cost, so it is not admissible: A* (2x h) expands {{live.astar_w2.expanded}} nodes against {{live.astar.expanded}} but returns {{live.astar_w2.cost_ratio:x3}} the optimal cost. A* with h = d is admissible and matches UCS ({{live.astar.cost_ratio:x2}}); h = 0 is UCS. Over 30 seeds (n=1000) 2x h averages {{summary.heuristic.n=1000.astar_w2.mean_cost_ratio:x4}}, at most {{summary.heuristic.n=1000.astar_w2.max_cost_ratio:x3}}. Selection rule: find_presets.py, inadmissible().",
+    "universe": { "n": 300, "seed": 2425, "k_min": 2, "k_max": 6, "hazard": "uniform", "obstacle_frac": 0.1 },
+    "start": 241,
+    "goal": 79,
+    "algorithms": ["ucs", "astar", "astar_w2", "astar_h0"],
+    "mode": "race",
+    "effects": [],
+    "expect": {
+      "ucs":      { "found": true, "cost": 2406.3, "expanded": 110 },
+      "astar":    { "found": true, "cost": 2406.3, "expanded": 42 },
+      "astar_w2": { "found": true, "cost": 2526.2, "expanded": 25 },
+      "astar_h0": { "found": true, "cost": 2406.3, "expanded": 110 }
+    }
+  },
+  {
     "id": "unreachable",
     "title": "Unreachable goal, seed 3",
     "caption": "Every algorithm expands the same {{live.ucs.expanded}} nodes: each exhausts the start's reachable component before reporting no route. Sparse links and obstacles cut the goal off.",

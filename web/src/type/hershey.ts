@@ -78,20 +78,29 @@ export function textWidth(text: string, capH: number): number {
 /** Draw stroke text on a canvas. (x, y) is the top-left of the cap height box. */
 export function drawStrokeText(
   ctx: CanvasRenderingContext2D, text: string, x: number, y: number, capH: number,
-  opts: { align?: 'left' | 'right' | 'center'; lineWidth?: number; alpha?: number } = {},
+  opts: { align?: 'left' | 'right' | 'center'; lineWidth?: number; alpha?: number; halo?: number } = {},
 ): number {
   const s = capH / CAP_UNITS;
   const w = layout(text).width * s;
   const ox = opts.align === 'right' ? x - w : opts.align === 'center' ? x - w / 2 : x;
+  const lw = opts.lineWidth ?? 2;
   ctx.save();
   ctx.translate(ox, y);
   ctx.scale(s, s);
-  ctx.lineWidth = (opts.lineWidth ?? 2) / s;
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   if (opts.alpha !== undefined) ctx.globalAlpha *= opts.alpha;
   ctx.setLineDash([]);
-  ctx.stroke(path2d(text));
+  const path = path2d(text);
+  if (opts.halo) {                       // black outline so text stays legible over line art
+    const ink = ctx.strokeStyle;
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = (lw + opts.halo) / s;
+    ctx.stroke(path);
+    ctx.strokeStyle = ink;
+  }
+  ctx.lineWidth = lw / s;
+  ctx.stroke(path);
   ctx.restore();
   return w;
 }

@@ -51,6 +51,33 @@ def heavy_typical(n=300, scan=500):
     return best[1:] if best else None
 
 
+TARGET_RATIO = 1.05
+
+
+def inadmissible(n=300, scan=3000, min_ratio=1.03):
+    """Inadmissible heuristic (preset "inadmissible-heuristic").
+
+    Rule: among seeds 0..scan-1 (n=300, hazard=uniform, distance=far) where the goal is reachable:
+      * A* (2x h) returns a HIGHER cost than UCS, ratio >= min_ratio (a visible gap),
+      * A* (h=d) matches the UCS cost (admissible => optimal),
+      * A* (2x h) expands fewer nodes than A* (h=d)  (the payoff for giving up optimality).
+    Take the seed whose ratio is closest to TARGET_RATIO (1.05): a gap you can see in the table,
+    but not the multi-thousand-seed extreme (summary.json: max 1.036 at n=1000, 1.040 at n=5000).
+    Ties: lowest seed.
+    """
+    best = None
+    for seed in range(scan):
+        U = generate_universe(n, seed)
+        s, g = pick_start_goal(U, seed, "far")
+        u, a, w2 = (run_algo(x, U, s, g) for x in ("ucs", "astar", "astar_w2"))
+        if not u.found or abs(a.cost - u.cost) > 1e-9 or w2.expanded >= a.expanded:
+            continue
+        ratio = w2.cost / u.cost
+        if ratio >= min_ratio and (best is None or abs(ratio - TARGET_RATIO) < best[0]):
+            best = (abs(ratio - TARGET_RATIO), ratio, seed, s, g, u.expanded, a.expanded, w2.expanded)
+    return best[1:] if best else None
+
+
 def unreachable(n=200, scan=300):
     """First seed (n=200, k=2..3, 20% obstacles) where the goal is cut off but the start still
     has a non-trivial reachable region, so the search visibly floods it before reporting failure."""
@@ -66,4 +93,5 @@ def unreachable(n=200, scan=300):
 if __name__ == "__main__":
     print("heavy-worst (ratio, seed, start, goal, ucs_exp, astar_exp, greedy_exp):", heavy())
     print("heavy-typical (ratio, seed, start, goal, ucs_exp, astar_exp, greedy_exp):", heavy_typical())
+    print("inadmissible (ratio, seed, start, goal, ucs_exp, astar_exp, w2_exp):", inadmissible())
     print("unreachable (seed, start, goal, ucs_expanded):", unreachable())
