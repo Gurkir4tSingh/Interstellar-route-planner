@@ -8,10 +8,14 @@
 <body class="demo">
   <header class="top">
     <div id="title"></div>
-    <nav><a href="/">Presentation</a></nav>
+    <nav>
+      <button id="drawer" type="button" aria-controls="controls" aria-expanded="false">Controls</button>
+      <a href="/">Presentation</a>
+    </nav>
   </header>
   <aside id="controls" aria-label="Controls"></aside>
   <main>
+    <p id="narrow-note">This demo is built for a larger screen. It still works here, but a laptop or desktop display is recommended.</p>
     <div id="stage"></div>
     <div id="transport">
       <button id="play" type="button">Play</button>
@@ -22,6 +26,7 @@
       <span id="stepinfo"></span>
       <select id="speed" aria-label="Speed"></select>
       <button id="rotate" type="button" class="on">Rotate</button>
+      <button id="dock" type="button" class="on" title="Show / hide the caption and table (T)">Table</button>
     </div>
     <p id="caption"></p>
     <p id="info"></p>

@@ -19,7 +19,7 @@
   {
     "id": "greedy-trap-440",
     "title": "Greedy trap, seed 440",
-    "caption": "Greedy dives at the goal and pays for it: {{live.greedy.cost_ratio:x2}} the optimal cost. A* keeps the optimal cost with {{live.astar.expanded}} expansions against {{live.ucs.expanded}} for UCS.",
+    "caption": "Greedy dives at the goal and pays for it: {{live.greedy.cost_ratio:x2}} the optimal cost. A* keeps the optimal cost with {{live.astar.expanded}} expansions against {{live.ucs.expanded}} for UCS. Hand-picked, not typical: rank {{showcase.rank:d}} of {{showcase.solvable:d}} solvable seeds by Greedy ratio (median {{showcase.median_ratio:x2}}). Selection rule: showcase.py.",
     "universe": { "n": 300, "seed": 440, "k_min": 2, "k_max": 6, "hazard": "uniform", "obstacle_frac": 0.1 },
     "start": 69,
     "goal": 297,
@@ -70,7 +70,7 @@
   {
     "id": "inadmissible-heuristic",
     "title": "Inadmissible heuristic, seed 2425",
-    "caption": "h = 2d overestimates the remaining cost, so it is not admissible: A* (2x h) expands {{live.astar_w2.expanded}} nodes against {{live.astar.expanded}} but returns {{live.astar_w2.cost_ratio:x3}} the optimal cost. A* with h = d is admissible and matches UCS ({{live.astar.cost_ratio:x2}}); h = 0 is UCS. Over 30 seeds (n=1000) 2x h averages {{summary.heuristic.n=1000.astar_w2.mean_cost_ratio:x4}}, at most {{summary.heuristic.n=1000.astar_w2.max_cost_ratio:x3}}. Selection rule: find_presets.py, inadmissible().",
+    "caption": "h = 2d overestimates the remaining cost, so it is not admissible: A* (2x h) expands {{live.astar_w2.expanded}} nodes against {{live.astar.expanded}} but returns {{live.astar_w2.cost_ratio:x3}} the optimal cost. A* with h = d is admissible and matches UCS ({{live.astar.cost_ratio:x2}}); h = 0 is UCS. Selection rule (find_presets.py, inadmissible()): n=300, ratio >= 1.03, closest to 1.05. That is above the n=1000 experiment max of {{summary.heuristic.n=1000.astar_w2.max_cost_ratio:x3}} (mean {{summary.heuristic.n=1000.astar_w2.mean_cost_ratio:x4}}, 30 seeds), so it is a chosen visible case, not a typical one.",
     "universe": { "n": 300, "seed": 2425, "k_min": 2, "k_max": 6, "hazard": "uniform", "obstacle_frac": 0.1 },
     "start": 241,
     "goal": 79,

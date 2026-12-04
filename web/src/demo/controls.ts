@@ -85,8 +85,11 @@ export class Controls {
       this.runBtn, this.err,
       group('KEY', el('ul', { className: 'keylist' },
         ...['TRIANGLE  start', 'RING  goal', 'X, DASHED  obstacle', 'BRIGHT OUTLINE  frontier',
-          'DIM + DOT  expanded', 'FAINT / DASHED LINE  high hazard', 'THICK LINE  found path']
-          .map((t) => el('li', {}, t)))),
+          'DIM + DOT  expanded', 'FAINT / DASHED LINE  high hazard', 'GREEN LINE  found route',
+          'DASHED HULL  region searched, no route', '', 'CLICK PANEL  expand / back (ESC)',
+          'ALT+1..6  expand panel', 'WHEEL / PINCH  zoom, F  fit', 'DRAG  orbit, SPACE  play / pause',
+          ', .  step, R  reset', 'H  hide controls, T  hide table']
+          .map((t) => (t ? el('li', {}, t) : el('li', { className: 'gap' }, ' '))))),
     );
     this.paintAlgos();
     this.paintParams();

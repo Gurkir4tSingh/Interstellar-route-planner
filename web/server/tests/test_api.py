@@ -192,3 +192,27 @@ def test_find_presets_rules_reproduce_presets():
     inad = find_presets.inadmissible()
     assert inad[1] == want["inadmissible-heuristic"]["universe"]["seed"]
     assert (inad[2], inad[3]) == (want["inadmissible-heuristic"]["start"], want["inadmissible-heuristic"]["goal"])
+
+
+def test_caption_showcase_tokens_resolve_to_numbers():
+    showcase = client.get("/api/results/showcase.json").json()
+    for p in PRESETS:
+        for path in re.findall(r"\{\{showcase\.([^}:]+)(?::[^}]*)?\}\}", p["caption"]):
+            v = showcase
+            for k in path.split("."):
+                v = v[k]
+            assert isinstance(v, (int, float)), (p["id"], path)
+
+
+def test_outlier_presets_say_so_in_their_captions():
+    cap = {p["id"]: p["caption"] for p in PRESETS}
+    assert "not typical" in cap["greedy-trap-440"] and "{{showcase.rank" in cap["greedy-trap-440"]
+    inad = cap["inadmissible-heuristic"]
+    assert "n=300" in inad and ">= 1.03" in inad and "closest to 1.05" in inad
+    assert "above the n=1000 experiment max" in inad and "max_cost_ratio" in inad
+    # the claim "above the n=1000 max" must be true for the live preset numbers
+    p = next(x for x in PRESETS if x["id"] == "inadmissible-heuristic")
+    r = run_preset(p, trace=False)["results"]
+    summary = client.get("/api/results/summary.json").json()
+    mx = next(x for x in summary if x["experiment"] == "heuristic" and x["condition"] == "n=1000" and x["algo"] == "astar_w2")["max_cost_ratio"]
+    assert r["astar_w2"]["cost"] / r["ucs"]["cost"] > mx

@@ -32,6 +32,8 @@ for (const [ch, g] of Object.entries(font.glyphs as Record<string, { d: string; 
   const xs = polys.flat().map((p) => p[0]);
   glyphs.set(ch, { polys, minX: Math.min(...xs), maxX: Math.max(...xs) });
 }
+// Hershey is ASCII only. Custom glyphs we draw ourselves (a dot is a near-zero-length stroke with round caps):
+glyphs.set('·', { polys: parse('M2,11 L2,11.4'), minX: 2, maxX: 2.4 });      // middle dot
 
 interface Laid { path: string; width: number; polys: Poly[] }
 const cache = new Map<string, Laid>();
