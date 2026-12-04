@@ -80,6 +80,7 @@ export interface ViewFrame {
   bodyAlpha?: number;
   obstacleAlpha?: number;     // defaults to bodyAlpha; lets obstacles be "marked" after the bodies appear
   obstaclesAsBodies?: boolean; // draw obstacles like ordinary bodies (before the "obstacles are removed" beat)
+  zoom?: number;              // this panel's zoom (1 = fitted); defaults to the camera's
 }
 
 export class UniverseView {
@@ -119,7 +120,7 @@ export class UniverseView {
    * bodies is scaled to FIT_FILL of the free area (w x h below the HUD band) and centred in it.
    * Rotation changes that box, so the scale and centre are eased (no jumps). Wheel zoom multiplies on top.
    */
-  private fitTo(cam: Camera, w: number, h: number, oy: number, time: number) {
+  private fitTo(cam: Camera, w: number, h: number, oy: number, time: number, zoom: number) {
     const sc = this.scene, R = this.raw, P = this.proj, n = sc.n;
     cam.project(sc.coords, sc.centre, sc.radius, R);
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -137,7 +138,7 @@ export class UniverseView {
     fit.cx = fit.ready ? fit.cx + ((x0 + x1) / 2 - fit.cx) * a : (x0 + x1) / 2;
     fit.cy = fit.ready ? fit.cy + ((y0 + y1) / 2 - fit.cy) * a : (y0 + y1) / 2;
     fit.t = time; fit.ready = true;
-    const k = fit.s * cam.zoom, ox = w / 2, oyc = oy + h / 2;
+    const k = fit.s * zoom, ox = w / 2, oyc = oy + h / 2;
     let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
     for (let i = 0; i < n; i++) {
       const sx = ox + (R[3 * i] - fit.cx) * k, sy = oyc + (R[3 * i + 1] - fit.cy) * k;
@@ -159,7 +160,7 @@ export class UniverseView {
 
   render(ctx: CanvasRenderingContext2D, w: number, h: number, oy: number, cam: Camera, f: ViewFrame) {
     const sc = this.scene, P = this.proj, n = sc.n;
-    this.fitTo(cam, w, h, oy, f.time);                               // viewport is [oy, oy + h) inside the canvas
+    this.fitTo(cam, w, h, oy, f.time, f.zoom ?? cam.zoom);                               // viewport is [oy, oy + h) inside the canvas
     const lod = n > LOD_N;
     const r0 = Math.max(2.2, Math.min(11, 5.2 * Math.pow(300 / n, 0.25) * (Math.min(w, h) / 380)));
     const mk = MARKER * Math.max(0.85, Math.min(1.35, f.scale));

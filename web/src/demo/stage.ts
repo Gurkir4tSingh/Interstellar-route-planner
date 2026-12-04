@@ -1,5 +1,6 @@
 import type { RunResponse, UniverseData } from '@/core/types';
-import { Camera } from '@/gfx/camera';
+import { Camera, type WheelMode } from '@/gfx/camera';
+import { fitAllZooms, registerZoomTargets } from '@/gfx/zoom';
 import { RunModel } from '@/gfx/playback';
 import { uiScale } from '@/gfx/theme';
 import { Scene } from '@/gfx/universeView';
@@ -8,6 +9,9 @@ import { Panel } from './panel';
 export interface StageOptions {
   /** clicking a panel expands it (demo). The presentation turns this off. */
   expandOnClick?: boolean;
+  /** 'always' (demo): the wheel over a panel zooms that panel and never scrolls the page.
+   *  'ctrl' (presentation): only Ctrl+wheel / pinch zooms; the plain wheel scrolls the page. */
+  wheel?: WheelMode;
 }
 
 export interface StageEvents {
@@ -61,6 +65,7 @@ export class Stage {
 
   constructor(readonly host: HTMLElement, readonly ev: StageEvents = {}, readonly opts: StageOptions = {}) {
     new ResizeObserver(() => this.layoutGrid()).observe(host);
+    registerZoomTargets(() => this.panels);
     new IntersectionObserver((e) => { this.visible = e.some((x) => x.isIntersecting); }).observe(host);
     this.narrow.addEventListener('change', () => this.layoutGrid());
     requestAnimationFrame(this.frame);
@@ -94,14 +99,14 @@ export class Stage {
     for (const p of this.panels) {
       this.host.append(p.el);
       p.setScene(this.scene);
-      this.camera.bind(p.canvas, (x, y) => {
+      this.camera.bind(p.canvas, { wheel: this.opts.wheel ?? 'always', target: p, onClick: (x, y) => {
         if (this.ev.wantsPick?.()) {                  // CLICK start/goal mode: clicks only pick bodies (Alt+1..6 still expands)
           const i = p.pick(x, y);
           if (i >= 0) this.ev.onPick?.(i);
           return;
         }
         if (this.opts.expandOnClick !== false) this.toggleExpand(p.algo);
-      });
+      } });
       const res = this.run?.results[p.algo];
       if (res && this.scene && this.run) {
         const ref = this.run.reference;
@@ -127,7 +132,6 @@ export class Stage {
     const vis = this.panels.filter((p) => !this.expandedId || p.algo === this.expandedId);
     for (const p of this.panels) { p.el.hidden = !vis.includes(p); p.setExpanded(p.algo === this.expandedId); p.el.classList.toggle('expanded', p.algo === this.expandedId); }
     const stack = this.narrow.matches;                       // under ~900px: one column, the page scrolls
-    this.camera.wheelNeedsCtrl = stack;
     this.host.classList.toggle('stack', stack);
     if (!vis.length) return;
     if (stack) { this.host.style.gridTemplateColumns = ''; this.host.style.gridTemplateRows = ''; return; }
@@ -141,6 +145,9 @@ export class Stage {
   }
 
   setPair(start: number | null, goal: number | null) { this.start = start; this.goal = goal; }
+
+  /** F: reset every zoom to the fitted view */
+  fit() { fitAllZooms(); }
 
   // ---- playback -------------------------------------------------------------------------------
   play() { if (this.pos >= this.total) this.pos = 0; this.playing = this.total > 0; this.syncFx(); }

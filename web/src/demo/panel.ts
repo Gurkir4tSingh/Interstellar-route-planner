@@ -4,6 +4,7 @@ import { decodeText, Shatter } from '@/gfx/effects';
 import type { RunModel } from '@/gfx/playback';
 import { accent, uiScale } from '@/gfx/theme';
 import { Scene, UniverseView } from '@/gfx/universeView';
+import type { ZoomTarget } from '@/gfx/zoom';
 import { drawStrokeText, textWidth } from '@/type/hershey';
 
 const EXPLOSION_RATIO = 1.5;
@@ -24,13 +25,15 @@ interface Layout {
 }
 
 /** One algorithm's canvas. The HUD owns a reserved top band; the universe is fitted into the rest. */
-export class Panel {
+export class Panel implements ZoomTarget {
   readonly el = document.createElement('div');
   readonly canvas = document.createElement('canvas');
   private readonly ctx: CanvasRenderingContext2D;
   view: UniverseView | null = null;
   model: RunModel | null = null;
   expanded = false;
+  /** wheel/pinch zoom of THIS panel only (1 = fitted) */
+  zoom = 1;
   /** a run exists but this algorithm is not in it (ticked after the run): shown as NOT RUN, never as READY */
   notRun = false;
   private lastPos = 0;
@@ -126,7 +129,7 @@ export class Panel {
     return { w, h, band: lay.band, cap: lay.cap, lines: lay.lines, leftW: lay.leftW, statusW: lay.statusW, pad: lay.pad,
       // the fitted cloud (screen bounding box) and how much of the free area it fills in its limiting dimension
       cloud: { l, t, r, b }, fill: this.view ? Math.max((r - l) / w, (b - t) / free) : 0,
-      state, hidden: this.el.hidden };
+      state, zoom: this.zoom, hidden: this.el.hidden };
   }
 
   private get boomed() { return this.effect && this.model?.found && (this.ratio ?? 0) > EXPLOSION_RATIO; }
@@ -162,7 +165,7 @@ export class Panel {
     if (this.view) {
       const age = now - this.fxAt;
       const pathAlpha = this.fx === 'idle' || !this.boomed ? 1 : this.shatter && age < Shatter.LIFE_MS ? 0 : 0.35;
-      this.view.render(ctx, w, h - band, band, cam, { pos, model: m, start, goal, time: now / 1000, pathAlpha, scale: uiScale() });
+      this.view.render(ctx, w, h - band, band, cam, { pos, model: m, start, goal, time: now / 1000, pathAlpha, scale: uiScale(), zoom: this.zoom });
       if (this.shatter && !this.shatter.draw(ctx, now)) this.shatter = null;
     }
     this.hud(pos, now);

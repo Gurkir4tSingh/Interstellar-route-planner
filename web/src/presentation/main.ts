@@ -12,6 +12,7 @@ import { api } from '@/core/api';
 import { parseContent, resolveCopy, type SectionCopy } from '@/core/content';
 import type { TokenContext } from '@/core/tokens';
 import type { Preset, RunResponse } from '@/core/types';
+import { fitAllZooms } from '@/gfx/zoom';
 import { uiScale } from '@/gfx/theme';
 import { strokeTextSVG } from '@/type/hershey';
 import { beatAt } from '@/sections/common';
@@ -131,6 +132,7 @@ async function main() {
     else if (k === 'g' || k === 'G') document.body.classList.toggle('glow');
     else if (k === 's' || k === 'S') document.body.classList.toggle('scan');
     else if (k === 'k' || k === 'K') toggleTimer(e.shiftKey);
+    else if (k === 'f' || k === 'F') fitAllZooms();            // zoom is separate from beat progress: only the view resets
   });
 
   // ---- progress readout ------------------------------------------------------------------------------
@@ -151,6 +153,22 @@ async function main() {
   };
   window.addEventListener('scroll', paint, { passive: true });
   paint();
+
+  // ---- zoom hint: the plain wheel scrolls the presentation; zoom needs Ctrl ---------------------------
+  // First plain wheel over a visual shows "CTRL + SCROLL TO ZOOM" for 1.5 s, once per session.
+  const hint = $('zoomhint');
+  let hinted = false;
+  try { hinted = sessionStorage.getItem('zoomHintShown') === '1'; } catch { /* storage blocked: in-memory flag only */ }
+  window.addEventListener('plainwheel', (e) => {
+    if (hinted) return;
+    hinted = true;
+    try { sessionStorage.setItem('zoomHintShown', '1'); } catch { /* ignore */ }
+    const { x, y } = (e as CustomEvent<{ x: number; y: number }>).detail;
+    hint.style.left = `${Math.max(8, Math.min(innerWidth - hint.offsetWidth - 8, x - 90))}px`;
+    hint.style.top = `${Math.max(8, Math.min(innerHeight - 60, y - 50))}px`;
+    hint.classList.add('show');
+    window.setTimeout(() => hint.classList.remove('show'), 1500);
+  });
 
   // ---- rehearsal timer (K) ---------------------------------------------------------------------------
   // Hidden by default. Starts counting at the first move off the title; Shift+K resets it.
@@ -178,6 +196,7 @@ async function main() {
     beats: () => positions(),
     go: (dir: 1 | -1, bySection = false) => go(dir, bySection),
     scrollTo: (y: number) => scrollTo(y),
+    zooms: () => (window as unknown as { __zoom: () => number[] }).__zoom(),
     progress: (id: string) => mounted.find((m) => m.cfg.id === id)?.trigger?.progress ?? null,
   };
 }

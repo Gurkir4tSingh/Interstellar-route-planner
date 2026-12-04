@@ -19,7 +19,7 @@ export const race: SectionModule = async (ctx) => {
   const host = document.createElement('div');
   host.className = 'stage-host';
   ctx.visual.append(host);
-  const stage = new Stage(host, {}, { expandOnClick: false });
+  const stage = new Stage(host, {}, { expandOnClick: false, wheel: 'ctrl' });
   stage.setScene(await ctx.data.universe(presetId));
   stage.setAlgorithms(algos.map((id) => ({ id, label: ctx.data.label(id) })));
   stage.setRun(run, preset.effects.includes('costRatioExplosion'));

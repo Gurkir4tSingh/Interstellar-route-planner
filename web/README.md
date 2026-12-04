@@ -48,13 +48,15 @@ numbers and results sections update, nothing to rebuild.
 | `H` | hide the header, progress bar and index |
 | `K` | **rehearsal timer**: elapsed time since you left the title, time left to 10:00, current section / total. `Shift+K` resets it |
 | `G` / `S` | glow / scanlines (both off by default) |
+| plain wheel | always scrolls the presentation, even over a visual. The first time you wheel over a visual a hint says `CTRL + SCROLL TO ZOOM` |
+| `Ctrl` + wheel (or trackpad pinch) · `F` | zoom the visual under the cursor (the page and beat progress do not move) · reset every zoom |
 
 | demo `/demo` | |
 |---|---|
 | `1`-`6` | load preset |
 | `Space` · `,` `.` · `R` | play/pause · step back/forward · reset |
 | click a panel · `Alt+1`-`6` · `Esc` | expand a panel · expand by number · back to the grid |
-| mouse wheel / pinch · `F` | zoom · fit |
+| wheel / pinch over a panel · `F` | zoom **that panel only**, never scrolls the page (outside the panels the page scrolls normally) · fit every panel |
 | drag | orbit (all panels share one camera) |
 | `H` | hide the sidebar (a drawer button on narrower screens) |
 | `T` | hide the caption and table, giving the race the full height |

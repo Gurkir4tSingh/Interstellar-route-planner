@@ -182,7 +182,7 @@ async function main() {
     else if (e.key === ',') stage.step(-1);
     else if (e.key === 'r' || e.key === 'R') stage.reset();
     else if (e.key === 'h' || e.key === 'H') toggleControls();
-    else if (e.key === 'f' || e.key === 'F') stage.camera.fit();
+    else if (e.key === 'f' || e.key === 'F') stage.fit();
     else if (e.key === 't' || e.key === 'T') toggleDock();
     else if (e.key === 'Escape') { if (stage.expandedId) stage.expand(null); else setDrawer(false); }
     else if (/^[1-9]$/.test(e.key) && presets[Number(e.key) - 1]) applyPreset(presets[Number(e.key) - 1]);
@@ -191,7 +191,7 @@ async function main() {
   // layout report for tests (web/scripts/visual_check.py): where each panel's HUD band and sphere sit
   (window as unknown as { __rp: unknown }).__rp = {
     panels: () => stage.panels.map((p) => ({ algo: p.algo, ...p.layoutInfo() })),
-    zoom: () => stage.camera.zoom,
+    zoom: () => stage.panels.map((p) => p.zoom),
     expanded: () => stage.expandedId,
   };
 

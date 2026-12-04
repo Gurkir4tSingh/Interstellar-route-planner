@@ -5,78 +5,18 @@
   * after a run finishes, no panel sits at READY: an algorithm that was not run says NOT RUN
 
 Needs Playwright with Chromium (pip install playwright; playwright install chromium); skipped otherwise.
-It builds the frontend and serves it on a free port, so it always tests the current source.
+Fixtures (site, browser, page) are in conftest.py: it builds the frontend and serves it on a free port,
+so it always tests the current source.
 """
 import json
 import os
-import shutil
-import socket
-import subprocess
-import sys
-import time
 import urllib.request
 
 import pytest
 
-pytest.importorskip("playwright.sync_api")
-from playwright.sync_api import sync_playwright  # noqa: E402
-
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 WEB = os.path.join(ROOT, "web")
 PRESETS = json.load(open(os.path.join(WEB, "content", "presets.json"), encoding="utf-8"))
-
-
-def _free_port():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
-
-
-@pytest.fixture(scope="module")
-def site():
-    npm = shutil.which("npm")
-    if npm is None and not os.path.isdir(os.path.join(WEB, "dist")):
-        pytest.skip("npm not found and web/dist is not built")
-    if npm is not None:
-        built = subprocess.run([npm, "run", "build"], cwd=WEB, capture_output=True, text=True)
-        assert built.returncode == 0, built.stdout + built.stderr
-    port = _free_port()
-    proc = subprocess.Popen([sys.executable, "-B", "-m", "uvicorn", "server.app:app", "--app-dir", "web", "--port", str(port)],
-                            cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    base = f"http://127.0.0.1:{port}"
-    for _ in range(60):
-        try:
-            urllib.request.urlopen(base + "/api/meta", timeout=1)
-            break
-        except Exception:
-            time.sleep(0.25)
-    else:
-        proc.terminate()
-        pytest.fail("server did not start")
-    yield base
-    proc.terminate()
-    proc.wait(timeout=10)
-
-
-@pytest.fixture(scope="module")
-def browser():
-    with sync_playwright() as pw:
-        try:
-            b = pw.chromium.launch()
-        except Exception as e:                      # browser binaries not installed
-            pytest.skip(f"Chromium not available: {e}")
-        yield b
-        b.close()
-
-
-@pytest.fixture()
-def page(browser):
-    pg = browser.new_page(viewport={"width": 1920, "height": 1080})
-    errors = []
-    pg.on("pageerror", lambda e: errors.append(str(e)))
-    yield pg
-    pg.close()
-    assert not errors, errors
 
 
 def meta_order(site):

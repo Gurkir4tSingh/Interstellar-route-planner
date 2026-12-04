@@ -187,11 +187,11 @@ with sync_playwright() as pw:
             pg.screenshot(path=f"{OUT}/{tag}_expanded.png")
             pg.mouse.move(w / 2, h / 2)
             pg.mouse.wheel(0, -600); pg.wait_for_timeout(200)
-            z = pg.evaluate("window.__rp.zoom()")
+            z = max(pg.evaluate("window.__rp.zoom()"))                  # per-panel zooms
             check(z > 1.5, f"{tag}: wheel zooms in (zoom {z:.2f})")
             pg.screenshot(path=f"{OUT}/{tag}_zoomed.png")
             pg.keyboard.press("f"); pg.wait_for_timeout(100)
-            check(abs(pg.evaluate("window.__rp.zoom()") - 1) < 1e-6, f"{tag}: F resets zoom to fit")
+            check(all(abs(v - 1) < 1e-6 for v in pg.evaluate("window.__rp.zoom()")), f"{tag}: F resets zoom to fit")
             pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
             check(pg.evaluate("window.__rp.expanded()") is None, f"{tag}: Esc returns to the grid")
 

@@ -87,6 +87,14 @@ table.method td { padding: 0.55rem 0.6rem 0.55rem 0; border-bottom: 1px solid va
 table.method tr { transition: opacity 0.25s; }
 .base-line { margin: 0; color: var(--ink-dim); font-size: 0.9rem; }
 
+/* first plain wheel over a visual: how to zoom (fades after 1.5 s) */
+#zoomhint {
+  position: fixed; z-index: 45; padding: 0.35rem 0.7rem; background: var(--bg); border: 1px solid var(--ink);
+  font-size: 0.95rem; letter-spacing: 0.08em; white-space: nowrap; pointer-events: none;
+  opacity: 0; transition: opacity 0.3s;
+}
+#zoomhint.show { opacity: 1; }
+
 /* optional looks */
 body.glow { --glow: drop-shadow(0 0 2px rgba(255, 255, 255, 0.5)); }
 body.scan::after {
