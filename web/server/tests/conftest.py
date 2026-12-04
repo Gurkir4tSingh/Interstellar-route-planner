@@ -65,8 +65,8 @@ def make_page(browser):
     """new page (own context = own sessionStorage) at a given viewport; fails the test on page errors"""
     made = []
 
-    def make(width=1920, height=1080):
-        ctx = browser.new_context(viewport={"width": width, "height": height})
+    def make(width=1920, height=1080, touch=False):
+        ctx = browser.new_context(viewport={"width": width, "height": height}, has_touch=touch)
         pg = ctx.new_page()
         errors = []
         pg.on("pageerror", lambda e: errors.append(str(e)))

@@ -12,6 +12,7 @@ import { api } from '@/core/api';
 import { parseContent, resolveCopy, type SectionCopy } from '@/core/content';
 import type { TokenContext } from '@/core/tokens';
 import type { Preset, RunResponse } from '@/core/types';
+import { initZoomHint } from '@/core/zoomHint';
 import { fitAllZooms } from '@/gfx/zoom';
 import { uiScale } from '@/gfx/theme';
 import { strokeTextSVG } from '@/type/hershey';
@@ -155,20 +156,7 @@ async function main() {
   paint();
 
   // ---- zoom hint: the plain wheel scrolls the presentation; zoom needs Ctrl ---------------------------
-  // First plain wheel over a visual shows "CTRL + SCROLL TO ZOOM" for 1.5 s, once per session.
-  const hint = $('zoomhint');
-  let hinted = false;
-  try { hinted = sessionStorage.getItem('zoomHintShown') === '1'; } catch { /* storage blocked: in-memory flag only */ }
-  window.addEventListener('plainwheel', (e) => {
-    if (hinted) return;
-    hinted = true;
-    try { sessionStorage.setItem('zoomHintShown', '1'); } catch { /* ignore */ }
-    const { x, y } = (e as CustomEvent<{ x: number; y: number }>).detail;
-    hint.style.left = `${Math.max(8, Math.min(innerWidth - hint.offsetWidth - 8, x - 90))}px`;
-    hint.style.top = `${Math.max(8, Math.min(innerHeight - 60, y - 50))}px`;
-    hint.classList.add('show');
-    window.setTimeout(() => hint.classList.remove('show'), 1500);
-  });
+  initZoomHint($('zoomhint'));
 
   // ---- rehearsal timer (K) ---------------------------------------------------------------------------
   // Hidden by default. Starts counting at the first move off the title; Shift+K resets it.

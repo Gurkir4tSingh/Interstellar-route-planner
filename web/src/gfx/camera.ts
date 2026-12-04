@@ -16,7 +16,7 @@ export interface BindOptions {
    * 'ctrl' (presentation): the plain wheel is left alone so the page keeps scrolling; only Ctrl+wheel
    * zooms (browsers send trackpad pinch as ctrl+wheel), and only then is the event cancelled.
    */
-  wheel?: WheelMode;
+  wheel?: WheelMode | (() => WheelMode);
   /** what the wheel / pinch zooms; defaults to the camera itself */
   target?: ZoomTarget;
 }
@@ -62,7 +62,7 @@ export class Camera implements ZoomTarget {
    */
   bind(el: HTMLElement, opts: BindOptions = {}) {
     const target = opts.target ?? this;
-    const mode = opts.wheel ?? 'always';
+    const modeOf = (): WheelMode => (typeof opts.wheel === 'function' ? opts.wheel() : opts.wheel ?? 'always');
     const pts = new Map<number, { x: number; y: number }>();
     let moved = 0, pinch0 = 0, zoom0 = 1, wasPinch = false;
     const dist2 = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
@@ -98,7 +98,7 @@ export class Camera implements ZoomTarget {
 
     // passive:false is required, or preventDefault() is ignored and the page scrolls anyway
     el.addEventListener('wheel', (e) => {
-      if (mode === 'ctrl' && !e.ctrlKey) {
+      if (modeOf() === 'ctrl' && !e.ctrlKey) {
         window.dispatchEvent(new CustomEvent('plainwheel', { detail: { x: e.clientX, y: e.clientY } }));
         return;                                              // not cancelled: the presentation keeps scrolling
       }

@@ -64,6 +64,14 @@ select { padding: 0.15rem 0.3rem; }
 
 .stroke-text { display: block; color: var(--ink); overflow: visible; max-width: 100%; height: auto; }
 
+/* first plain wheel over a visual: how to zoom (fades after 1.5 s) */
+#zoomhint {
+  position: fixed; z-index: 45; padding: 0.35rem 0.7rem; background: var(--bg); border: 1px solid var(--ink);
+  font-size: 0.95rem; letter-spacing: 0.08em; white-space: nowrap; pointer-events: none;
+  opacity: 0; transition: opacity 0.3s;
+}
+#zoomhint.show { opacity: 1; }
+
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; transition: none !important; }
 }

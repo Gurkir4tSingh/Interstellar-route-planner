@@ -1,7 +1,10 @@
 """Wheel / scroll behaviour in a real browser.
 
-Demo: over a universe panel the wheel zooms THAT panel only and never scrolls the page; outside the
+Demo, wide: over a universe panel the wheel zooms THAT panel only and never scrolls the page; outside the
 panels the page scrolls normally.
+Demo, narrow (< 900px, stacked panels, the page scrolls): the plain wheel and one-finger touch scroll the
+page; Ctrl+wheel and two-finger pinch zoom the panel under the cursor / fingers; the same one-time
+"CTRL + SCROLL TO ZOOM" hint appears on the first plain wheel over a panel.
 Presentation: the plain wheel always scrolls (even over a visual) and never zooms; only Ctrl+wheel (which
 is also how browsers send trackpad pinch) zooms, and then the page does not scroll and the beat progress
 does not move. A "CTRL + SCROLL TO ZOOM" hint shows once per session on the first plain wheel over a visual.
@@ -57,23 +60,93 @@ def test_demo_wheel_over_a_panel_zooms_that_panel_only_and_never_scrolls(site, m
     assert panel_zooms(pg) == [1, 1, 1, 1]
 
 
-def test_demo_wheel_over_a_panel_does_not_scroll_even_when_the_page_scrolls(site, make_page):
-    pg = make_page(800, 700)                                   # narrow layout: the page itself scrolls
+def hint_shown(pg):
+    return "show" in (pg.locator("#zoomhint").get_attribute("class") or "")
+
+
+def test_demo_wide_wheel_over_a_panel_shows_no_hint(site, make_page):
+    """wide layout: the wheel zooms, so there is nothing to explain"""
+    pg = make_page(1920, 1080)
+    load_demo(pg, site)
+    x, y = center(pg, ".panel-canvas", 0)
+    pg.mouse.move(x, y)
+    pg.mouse.wheel(0, -300)
+    pg.wait_for_timeout(500)
+    assert panel_zooms(pg)[0] > 1 and not hint_shown(pg)
+
+
+def test_demo_narrow_plain_wheel_scrolls_and_ctrl_wheel_zooms_with_a_one_time_hint(site, make_page):
+    pg = make_page(800, 700)                                   # stacked layout: the page itself scrolls
     load_demo(pg, site)
     assert pg.evaluate("document.documentElement.scrollHeight") > 700, "the narrow layout should be scrollable"
     x, y = center(pg, ".panel-canvas", 0)
     pg.mouse.move(x, y)
-    pg.mouse.wheel(0, -500)
-    pg.wait_for_timeout(300)
-    assert panel_zooms(pg)[0] > 1.3
-    pg.mouse.wheel(0, 800)                                     # still over the panel: zooms out, must not scroll
-    pg.wait_for_timeout(300)
-    assert scroll_y(pg) == 0, "the wheel over a panel must never scroll the page"
-    # outside the panels (over the header) the page scrolls normally
-    pg.mouse.move(400, 20)
-    pg.mouse.wheel(0, 600)
+    # plain wheel over a panel: the page scrolls, nothing zooms, the hint appears
+    pg.mouse.wheel(0, 500)
+    pg.wait_for_timeout(450)
+    assert hint_shown(pg) and pg.locator("#zoomhint").inner_text().strip() == "CTRL + SCROLL TO ZOOM"
+    pg.wait_for_timeout(1500)
+    assert scroll_y(pg) > 100, "the plain wheel over a panel must scroll the page in the narrow layout"
+    assert panel_zooms(pg) == [1, 1, 1, 1], "the plain wheel must not zoom in the narrow layout"
+    assert not hint_shown(pg), "the hint fades after 1.5 s"
+    # the hint appears once only
+    pg.mouse.wheel(0, -200)
     pg.wait_for_timeout(500)
-    assert scroll_y(pg) > 100
+    assert not hint_shown(pg)
+    # Ctrl+wheel over a panel zooms that panel only and does not scroll
+    pg.evaluate("window.scrollTo(0, 0)")
+    pg.wait_for_timeout(300)
+    x, y = center(pg, ".panel-canvas", 0)
+    pg.mouse.move(x, y)
+    pg.keyboard.down("Control")
+    pg.mouse.wheel(0, -600)
+    pg.keyboard.up("Control")
+    pg.wait_for_timeout(500)
+    z = panel_zooms(pg)
+    assert z[0] > 1.3 and z[1:] == [1, 1, 1], z
+    assert scroll_y(pg) == 0, "Ctrl+wheel must not scroll"
+    pg.keyboard.press("f")
+    assert panel_zooms(pg) == [1, 1, 1, 1]
+
+
+def touch_drag(pg, cdp, x, y, dy, steps=15):
+    """one finger: press at (x, y), drag by dy px, release (raw touch events, as a real finger sends them)"""
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
+    for i in range(1, steps + 1):
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x, "y": y + dy * i / steps}]})
+        pg.wait_for_timeout(16)
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    pg.wait_for_timeout(600)
+
+
+def touch_pinch(pg, cdp, x, y, d0, d1, steps=15):
+    """two fingers around (x, y), moving apart from d0 to d1 px (horizontal pinch)"""
+    pts = lambda d: [{"x": x - d / 2, "y": y, "id": 1}, {"x": x + d / 2, "y": y, "id": 2}]
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": pts(d0)})
+    for i in range(1, steps + 1):
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": pts(d0 + (d1 - d0) * i / steps)})
+        pg.wait_for_timeout(16)
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    pg.wait_for_timeout(600)
+
+
+def test_demo_narrow_one_finger_scrolls_and_two_finger_pinch_zooms(site, make_page):
+    pg = make_page(800, 700, touch=True)
+    load_demo(pg, site)
+    cdp = pg.context.new_cdp_session(pg)
+    x, y = center(pg, ".panel-canvas", 0)
+    # one finger dragging up over a panel scrolls the page and does not zoom
+    touch_drag(pg, cdp, x, y, -300)
+    assert scroll_y(pg) > 100, "one-finger touch must scroll the page in the narrow layout"
+    assert panel_zooms(pg) == [1, 1, 1, 1]
+    # two fingers pinching out over a panel zoom that panel only and do not scroll
+    pg.evaluate("window.scrollTo(0, 0)")
+    pg.wait_for_timeout(300)
+    x, y = center(pg, ".panel-canvas", 0)
+    touch_pinch(pg, cdp, x, y, 80, 240)
+    z = panel_zooms(pg)
+    assert z[0] > 1.3 and z[1:] == [1, 1, 1], f"pinch zooms the panel under the fingers only: {z}"
+    assert scroll_y(pg) == 0, "a pinch must not scroll the page"
 
 
 # ---- presentation -------------------------------------------------------------------------------------

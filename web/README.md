@@ -22,8 +22,13 @@ cd web
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt        # Windows
 # .venv/bin/python -m pip install -r requirements.txt          # macOS / Linux
+.venv\Scripts\python -m playwright install chromium            # Windows; macOS / Linux: .venv/bin/python -m playwright install chromium
 npm install
 ```
+
+The `playwright install chromium` step is needed for the **browser tests** (`npm test`) and `scripts/visual_check.py`.
+**Without it the browser tests are skipped, not failed**: the rest of `npm test` still runs, so a skipped browser test
+means "not checked on this machine", not "passed". If you see `skipped` for `test_ui_*.py`, run the command above.
 
 ## Run
 
@@ -57,6 +62,7 @@ numbers and results sections update, nothing to rebuild.
 | `Space` · `,` `.` · `R` | play/pause · step back/forward · reset |
 | click a panel · `Alt+1`-`6` · `Esc` | expand a panel · expand by number · back to the grid |
 | wheel / pinch over a panel · `F` | zoom **that panel only**, never scrolls the page (outside the panels the page scrolls normally) · fit every panel |
+| narrow demo (< 900px, stacked panels) | the plain wheel and one-finger touch scroll the page; `Ctrl` + wheel and two-finger pinch zoom the panel under the cursor / fingers (first plain wheel shows a `CTRL + SCROLL TO ZOOM` hint, once per session) |
 | drag | orbit (all panels share one camera) |
 | `H` | hide the sidebar (a drawer button on narrower screens) |
 | `T` | hide the caption and table, giving the race the full height |
@@ -114,7 +120,7 @@ Formats: `x2` = 2 decimals + "x", `d` integer, `p0` value already a percentage, 
 
 ## Tests and visual checks
 
-- `npm test`: course tests, trace tests, API parity (the API returns exactly what `run_algo` and `main.py` print), preset expectations, copy validation, the heuristic scene (h <= h*, consistency, cross-checked with Dijkstra), real-browser checks that the demo's checkboxes, panels and runs agree for every preset (skipped if Playwright/Chromium is not installed), and the typecheck.
+- `npm test`: course tests, trace tests, API parity (the API returns exactly what `run_algo` and `main.py` print), preset expectations, copy validation, the heuristic scene (h <= h*, consistency, cross-checked with Dijkstra), real-browser checks (skipped if Chromium is not installed, see Set up): the demo's checkboxes, panels and runs agree for every preset, and the wheel/touch behaviour (wide demo, narrow demo with real touch events, presentation), and the typecheck.
 - `python web/scripts/visual_check.py http://localhost:8000` (needs `pip install playwright pillow` and `playwright install chromium`): 9 viewports from 600x800 to 2560x1440 including a 1536x730 laptop at 125% and 1440x900 at DPR 2, for both pages, plus reduced motion. It asserts no overflow, no HUD/universe overlap, no clipped text, DPR-correct canvases, no console errors, and that colour appears only where allowed. Screenshots go to `web/visual_out/`.
 
 ## Layout of `web/`

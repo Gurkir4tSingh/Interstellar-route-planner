@@ -9,8 +9,12 @@ import { Panel } from './panel';
 export interface StageOptions {
   /** clicking a panel expands it (demo). The presentation turns this off. */
   expandOnClick?: boolean;
-  /** 'always' (demo): the wheel over a panel zooms that panel and never scrolls the page.
-   *  'ctrl' (presentation): only Ctrl+wheel / pinch zooms; the plain wheel scrolls the page. */
+  /**
+   * 'always': the wheel over a panel zooms that panel and never scrolls the page.
+   * 'ctrl': only Ctrl+wheel / pinch zooms; the plain wheel scrolls the page.
+   * Default (demo): 'always' on wide layouts; in the narrow stacked layout (< 900px, where the page
+   * scrolls) 'ctrl', so the plain wheel and one-finger touch scroll and Ctrl+wheel / pinch zoom.
+   */
   wheel?: WheelMode;
 }
 
@@ -99,7 +103,7 @@ export class Stage {
     for (const p of this.panels) {
       this.host.append(p.el);
       p.setScene(this.scene);
-      this.camera.bind(p.canvas, { wheel: this.opts.wheel ?? 'always', target: p, onClick: (x, y) => {
+      this.camera.bind(p.canvas, { wheel: this.opts.wheel ?? (() => (this.narrow.matches ? 'ctrl' : 'always')), target: p, onClick: (x, y) => {
         if (this.ev.wantsPick?.()) {                  // CLICK start/goal mode: clicks only pick bodies (Alt+1..6 still expands)
           const i = p.pick(x, y);
           if (i >= 0) this.ev.onPick?.(i);

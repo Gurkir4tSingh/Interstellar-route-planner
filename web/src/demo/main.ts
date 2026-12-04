@@ -8,6 +8,7 @@ import { api } from '@/core/api';
 import { cost as fmtCost, fixed, int } from '@/core/format';
 import { resolveTokens, type TokenContext } from '@/core/tokens';
 import type { Preset, RunResponse } from '@/core/types';
+import { initZoomHint } from '@/core/zoomHint';
 import { uiScale } from '@/gfx/theme';
 import { strokeTextSVG } from '@/type/hershey';
 import { Controls } from './controls';
@@ -23,6 +24,7 @@ async function main() {
   renderTitle();
   window.addEventListener('resize', renderTitle);
 
+  initZoomHint($('zoomhint'));            // shown on the first plain wheel over a panel in the narrow layout
   const presets = presetsJson as unknown as Preset[];       // shape is checked by web/server/tests/test_api.py
   const [meta, summary, showcase] = await Promise.all([
     api.meta(),
