@@ -5,6 +5,8 @@
  *   To add a new kind:  write a module (see sections/types.ts) and register it in KINDS below.
  *   Results sections:   generated, one per experiment in results/summary.json (the 'experiments-auto'
  *                       entry). Give one its own copy with a block id `result-<experiment>`.
+ *   To cut time:        add `enabled: false` to a section (or `exclude: ['distance']` to the results
+ *                       entry to drop individual experiments). Beats, numbering and the timer adapt.
  */
 import { chartSection } from './chartSection';
 import { heuristic } from './heuristic';
@@ -42,11 +44,14 @@ export const KINDS: Record<string, SectionModule> = {
   text: textOnly,
 };
 
-/** replace the 'experiments-auto' entry by one results section per experiment in summary.json */
+/**
+ * The sections actually shown: drops `enabled: false` entries and replaces the 'experiments-auto'
+ * entry by one results section per experiment in summary.json (minus its `exclude` list).
+ */
 export function expandAuto(cfgs: SectionConfig[], summary: Record<string, unknown>[]): SectionConfig[] {
   const experiments = [...new Set(summary.map((r) => String(r.experiment)))];
-  return cfgs.flatMap((c) =>
+  return cfgs.filter((c) => c.enabled !== false).flatMap((c) =>
     c.kind === 'experiments-auto'
-      ? experiments.map((e) => ({ id: `result-${e}`, kind: 'experiment', experiment: e, pin: 1.6 }))
+      ? experiments.filter((e) => !c.exclude?.includes(e)).map((e) => ({ id: `result-${e}`, kind: 'experiment', experiment: e, pin: 1.6 }))
       : [c]);
 }

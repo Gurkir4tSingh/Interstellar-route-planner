@@ -12,7 +12,12 @@ kicker: SOFE 3720 · INTRODUCTION TO ARTIFICIAL INTELLIGENCE
 
 Uniform-cost search, greedy best-first, A* and breadth-first search, compared on randomly generated 3D universes.
 
-TODO: team members and student numbers.
+Group 7:
+
+- Gurkirat Singh
+- Ishaan Chaudari
+- Nicholas Schinkel
+- Ryan Sakrani
 
 stat: UNIVERSES PER CONDITION | {{experiments.seeds}}
 stat: DISTINCT CONDITIONS | {{experiments.conditions.length}}

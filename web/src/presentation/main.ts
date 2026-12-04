@@ -130,14 +130,17 @@ async function main() {
     else if (k === 'h' || k === 'H') document.body.classList.toggle('hide-chrome');
     else if (k === 'g' || k === 'G') document.body.classList.toggle('glow');
     else if (k === 's' || k === 'S') document.body.classList.toggle('scan');
+    else if (k === 'k' || k === 'K') toggleTimer(e.shiftKey);
   });
 
   // ---- progress readout ------------------------------------------------------------------------------
   const hud = $('hud'), bar = $('bar');
+  let currentSection = 0;
   const paint = () => {
     const y = scrollY() + 2;
     let s = 0;
     mounted.forEach((m, i) => { const top = m.trigger ? m.trigger.start : m.el.getBoundingClientRect().top + window.scrollY; if (top <= y + 4) s = i; });
+    currentSection = s;
     const m = mounted[s];
     let beat = '';
     if (m.trigger && m.marks.length > 1) {
@@ -148,6 +151,24 @@ async function main() {
   };
   window.addEventListener('scroll', paint, { passive: true });
   paint();
+
+  // ---- rehearsal timer (K) ---------------------------------------------------------------------------
+  // Hidden by default. Starts counting at the first move off the title; Shift+K resets it.
+  const TARGET = 7 * 60, LIMIT = 10 * 60;                       // the talk is 7-10 minutes
+  const timer = $('timer');
+  let t0: number | null = null;
+  const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const tick = () => {
+    if (timer.hidden) return;
+    const el = t0 === null ? 0 : (performance.now() - t0) / 1000;
+    const state = el > LIMIT ? `OVER ${mmss(el - LIMIT)}` : el >= TARGET ? `LEFT ${mmss(LIMIT - el)}  (7:00 PASSED)` : `LEFT ${mmss(LIMIT - el)}`;
+    timer.textContent = `ELAPSED ${mmss(el)} / ${mmss(LIMIT)}   ${state}\nSECTION ${currentSection + 1} / ${total}   ${mounted[currentSection].cfg.id.toUpperCase()}${t0 === null ? '\nSTARTS WHEN YOU LEAVE THE TITLE' : ''}`;
+    timer.classList.toggle('over', el > LIMIT);
+  };
+  const startTimer = () => { if (t0 === null) t0 = performance.now(); };
+  window.addEventListener('scroll', () => { if (window.scrollY > 4) startTimer(); }, { passive: true });
+  setInterval(tick, 250);
+  const toggleTimer = (reset: boolean) => { if (reset) { t0 = window.scrollY > 4 ? performance.now() : null; } else timer.hidden = !timer.hidden; tick(); };
   ScrollTrigger.refresh();
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
 

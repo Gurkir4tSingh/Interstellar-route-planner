@@ -31,6 +31,9 @@ export const heuristic: SectionModule = async (ctx) => {
   const hstar = rest.results.ucs.cost as number;
   const restPath = rest.results.ucs.path;
   const h = dist(n0, goal), h1 = dist(n1, goal), c = scene.edgeCost(n0, n1);
+  // never show a claim the numbers contradict: fail loudly instead
+  if (h > hstar + 1e-6) throw new Error(`heuristic section: h (${h}) exceeds h* (${hstar}); admissibility is violated`);
+  if (h > c + h1 + 1e-6) throw new Error(`heuristic section: consistency violated (${h} > ${c} + ${h1})`);
   text.setSceneTokens({ h: h.toFixed(1), hstar: hstar.toFixed(1), c: c.toFixed(1), h1: h1.toFixed(1) });
 
   let p = ctx.reduced || ctx.narrow ? 1 : 0;

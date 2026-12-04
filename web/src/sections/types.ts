@@ -24,6 +24,10 @@ export interface PresentationData {
 export interface SectionConfig {
   id: string;
   kind: string;
+  /** set `enabled: false` to drop the section from the presentation (e.g. to fit the time limit) */
+  enabled?: boolean;
+  /** kind 'experiments-auto' only: experiment ids to leave out of the generated results sections */
+  exclude?: string[];
   /** preset (content/presets.json) whose universe/run the scene or race shows */
   preset?: string;
   /** algorithms shown in a race (default: the preset's) */

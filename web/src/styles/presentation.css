@@ -24,6 +24,13 @@ body.pres { overflow-x: hidden; }
 }
 body.hide-chrome .top, body.hide-chrome #hud, body.hide-chrome #bar { display: none; }
 
+/* K: rehearsal timer (hidden by default; keep it off while recording) */
+#timer {
+  position: fixed; top: 3.4rem; right: 1.2rem; z-index: 40; padding: 0.4rem 0.7rem;
+  background: var(--bg); border: 1px solid var(--ink); font-size: 0.95rem; letter-spacing: 0.06em; line-height: 1.5; white-space: pre;
+}
+#timer.over { background: var(--ink); color: var(--bg); }
+
 /* sections */
 .sec { position: relative; border-bottom: 1px solid var(--rule-faint); }
 .sec.pinned { height: 100vh; overflow: hidden; }

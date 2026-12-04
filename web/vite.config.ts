@@ -17,7 +17,7 @@ const pageRewrite = (): Plugin => ({
 export default defineConfig({
   plugins: [pageRewrite()],
   resolve: { alias: { '@': here('./src') } },
-  server: { port: 5173, proxy: { '/api': 'http://127.0.0.1:8000' } },
+  server: { port: 5173, proxy: { '/api': `http://127.0.0.1:${process.env.API_PORT ?? 8000}` } },
   build: {
     rollupOptions: { input: { main: here('./index.html'), demo: here('./demo/index.html') } },
   },
