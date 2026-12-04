@@ -73,6 +73,11 @@ export interface ViewFrame {
   time: number;               // seconds, for pulses
   pathAlpha: number;          // 0 hides the path (e.g. while it shatters)
   scale: number;              // ui scale (rem relative to the 1080p design), for marker size
+  /** presentation reveals: share of edges drawn (0..1) and opacity of the bodies/obstacles (0..1) */
+  edgeReveal?: number;
+  bodyAlpha?: number;
+  obstacleAlpha?: number;     // defaults to bodyAlpha; lets obstacles be "marked" after the bodies appear
+  obstaclesAsBodies?: boolean; // draw obstacles like ordinary bodies (before the "obstacles are removed" beat)
 }
 
 export class UniverseView {
@@ -132,11 +137,13 @@ export class UniverseView {
     // 1. edges (hazard -> opacity / dash)
     ctx.lineWidth = 1;
     const step = n > 1500 ? 2 : 1;
+    const reveal = f.edgeReveal ?? 1;
     for (const b of sc.buckets) {
       ctx.globalAlpha = b.alpha * dim;
       ctx.setLineDash(b.dash ? [3, 5] : []);
       ctx.beginPath();
-      for (let i = 0; i < b.a.length; i += step) {
+      const upto = Math.floor(b.a.length * reveal);
+      for (let i = 0; i < upto; i += step) {
         const a = b.a[i], c = b.b[i];
         ctx.moveTo(P[3 * a], P[3 * a + 1]);
         ctx.lineTo(P[3 * c], P[3 * c + 1]);
@@ -158,10 +165,11 @@ export class UniverseView {
     }
 
     // 3. bodies grouped by state: 0 unseen, 1 frontier, 2 expanded, 3 obstacle
+    const bodyA = f.bodyAlpha ?? 1;
     const cnt = [0, 0, 0, 0];
     for (let i = 0; i < n; i++) {
       let g = 0;
-      if (sc.blocked[i]) g = 3;
+      if (sc.blocked[i] && !f.obstaclesAsBodies) g = 3;
       else if (m) {
         const es = m.expandStep[i];
         if (es >= 0 && es < t) g = 2;
@@ -170,10 +178,10 @@ export class UniverseView {
       this.lists[g][cnt[g]++] = i;
     }
 
-    ctx.globalAlpha = 0.5 * dim; ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.5 * dim * Math.max(bodyA, 0); ctx.lineWidth = 1;
     ctx.beginPath(); for (let j = 0; j < cnt[0]; j++) this.poly(ctx, this.lists[0][j], r0 * 0.8, lod); ctx.stroke();
 
-    ctx.globalAlpha = 0.55 * dim; ctx.setLineDash([2, 3]);           // obstacles: dashed outline + X
+    ctx.globalAlpha = 0.55 * dim * (f.bodyAlpha === undefined ? 1 : Math.max(0, (f.obstacleAlpha ?? bodyA))); ctx.setLineDash([2, 3]);           // obstacles: dashed outline + X
     ctx.beginPath();
     for (let j = 0; j < cnt[3]; j++) {
       const i = this.lists[3][j], x = P[3 * i], y = P[3 * i + 1], r = r0 * 0.8;

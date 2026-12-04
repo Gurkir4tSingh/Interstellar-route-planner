@@ -63,8 +63,65 @@ def layout_asserts(pg, tag):
         check(p["sphere"]["r"] >= 40, f"{tag}: {name} universe radius {p['sphere']['r']:.0f}px")
 
 
+def presentation_checks(browser, w, h, dpr, reduced=False):
+    tag = f"pres {w}x{h}@{dpr}" + (" reduced-motion" if reduced else "")
+    print(f"\n== {tag}")
+    ctx = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=dpr,
+                              reduced_motion="reduce" if reduced else "no-preference")
+    pg = ctx.new_page()
+    errors = []
+    pg.on("pageerror", lambda e: errors.append(str(e)))
+    pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    pg.goto(f"{BASE}/")
+    pg.wait_for_timeout(3500)
+    secs = pg.evaluate("window.__pres.sections()")
+    check(len(secs) >= 10, f"{tag}: {len(secs)} sections built")
+    sw = pg.evaluate("[document.documentElement.scrollWidth, window.innerWidth]")
+    check(sw[0] <= sw[1] + 1, f"{tag}: no horizontal overflow ({sw[0]} <= {sw[1]})")
+    pinned = pg.evaluate("document.querySelectorAll('.pin-spacer').length")
+    narrow = w < 900
+    if narrow or reduced:
+        check(pinned == 0, f"{tag}: nothing pinned ({'narrow' if narrow else 'reduced motion'})")
+    else:
+        check(pinned >= 8, f"{tag}: sections are pinned ({pinned})")
+    # the text column must not be clipped (it hides its scrollbar), and the beat caption must be visible
+    clipped = pg.evaluate("""() => [...document.querySelectorAll('.sec')].map(s => {
+        const t = s.querySelector('.sec-text'); if (!t) return null;
+        return t.scrollHeight - t.clientHeight > 4 && getComputedStyle(t).overflowY !== 'visible' ? s.id : null }).filter(Boolean)""")
+    check(not clipped, f"{tag}: no clipped text columns {clipped if clipped else ''}")
+    ok_dpr = pg.evaluate("[...document.querySelectorAll('canvas')].filter(c=>c.offsetWidth>0).every(c=>Math.abs(c.width/c.offsetWidth - Math.min(2, devicePixelRatio)) < 0.02)")
+    check(ok_dpr, f"{tag}: canvases render at min(DPR, 2)")
+    if w < 700:
+        check(pg.locator("#narrow-note").is_visible(), f"{tag}: small-screen note shown")
+    pg.screenshot(path=f"{OUT}/pres_{w}x{h}@{dpr}{'_rm' if reduced else ''}_title.png")
+    if not narrow and not reduced:
+        beats = pg.evaluate("window.__pres.beats()")
+        def go_to(section_idx, k):
+            pts = [b for b in beats if b["s"] == section_idx]
+            pg.evaluate(f"window.__pres.scrollTo({pts[min(k, len(pts) - 1)]['y']})")
+            pg.wait_for_timeout(1800)
+        for name, idx, k in (("problem", 1, 4), ("heuristic", 2, 3), ("race", 3, 2), ("chart", 5, 2), ("greedy", 12, 1)):
+            go_to(idx, k)
+            pg.screenshot(path=f"{OUT}/pres_{w}x{h}@{dpr}_{name}.png")
+        # only the section that fills the viewport (the pinned one), not a neighbour just scrolling in
+        bad = pg.evaluate("""() => [...document.querySelectorAll('.sec.pinned')].filter(s => {
+            const r = s.getBoundingClientRect(); const cap = s.querySelector('.beat-caption');
+            if (!cap || r.top > 4 || r.bottom < innerHeight - 4) return false;
+            const b = cap.getBoundingClientRect(); return b.bottom > innerHeight + 2 }).map(s => s.id)""")
+        check(not bad, f"{tag}: beat caption stays on screen {bad if bad else ''}")
+    else:
+        pg.evaluate("window.scrollTo(0, document.querySelectorAll('.sec')[3].offsetTop)")
+        pg.wait_for_timeout(1200)
+        pg.screenshot(path=f"{OUT}/pres_{w}x{h}@{dpr}{'_rm' if reduced else ''}_race.png")
+    check(not errors, f"{tag}: no console errors {errors[:2] if errors else ''}")
+    ctx.close()
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
+    for (w, h, dpr) in VIEWPORTS:
+        presentation_checks(browser, w, h, dpr)
+    presentation_checks(browser, 1920, 1080, 1, reduced=True)
     for (w, h, dpr) in VIEWPORTS:
         tag = f"{w}x{h}@{dpr}"
         print(f"\n== {tag}")

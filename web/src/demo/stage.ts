@@ -5,6 +5,11 @@ import { uiScale } from '@/gfx/theme';
 import { Scene } from '@/gfx/universeView';
 import { Panel } from './panel';
 
+export interface StageOptions {
+  /** clicking a panel expands it (demo). The presentation turns this off. */
+  expandOnClick?: boolean;
+}
+
 export interface StageEvents {
   onFrame?: (pos: number, total: number, playing: boolean) => void;
   onPick?: (node: number) => void;
@@ -51,9 +56,12 @@ export class Stage {
   private effect = false;
   private algos: { id: string; label: string }[] = [];
   private readonly narrow = window.matchMedia('(max-width: 899px)');
+  /** offscreen stages skip rendering (the presentation embeds several) */
+  private visible = true;
 
-  constructor(readonly host: HTMLElement, readonly ev: StageEvents = {}) {
+  constructor(readonly host: HTMLElement, readonly ev: StageEvents = {}, readonly opts: StageOptions = {}) {
     new ResizeObserver(() => this.layoutGrid()).observe(host);
+    new IntersectionObserver((e) => { this.visible = e.some((x) => x.isIntersecting); }).observe(host);
     this.narrow.addEventListener('change', () => this.layoutGrid());
     requestAnimationFrame(this.frame);
   }
@@ -92,7 +100,7 @@ export class Stage {
           if (i >= 0) this.ev.onPick?.(i);
           return;
         }
-        this.toggleExpand(p.algo);
+        if (this.opts.expandOnClick !== false) this.toggleExpand(p.algo);
       });
       const res = this.run?.results[p.algo];
       if (res && this.scene && this.run) {
@@ -143,6 +151,17 @@ export class Stage {
     this.syncFx();
   }
 
+  /**
+   * Scroll-linked playback (presentation): set the clock from a 0..1 progress. Moving forward past a
+   * panel's end fires its effects (e.g. the shatter); moving backward just re-syncs them.
+   */
+  scrub(progress: number) {
+    const prev = this.pos, now = performance.now();
+    this.pos = Math.max(0, Math.min(this.total, progress * this.total));
+    if (this.pos > prev) for (const p of this.panels) p.crossed(prev, this.pos, now);
+    else this.syncFx();
+  }
+
   /** one expansion forward/back, snapped to whole steps */
   step(d: number) {
     this.playing = false;
@@ -154,6 +173,7 @@ export class Stage {
   private frame = (now: number) => {
     const dt = Math.min(0.1, (now - this.last) / 1000);
     this.last = now;
+    if (!this.visible) { requestAnimationFrame(this.frame); return; }
     this.camera.tick(dt);
     if (this.playing) {
       const prev = this.pos;

@@ -3,11 +3,14 @@
  *
  *   {{summary.<experiment>.<condition>.<algo>.<field>:fmt}}   a row of results/summary.json
  *   {{showcase.a.b.c:fmt}}                                    nested path in results/showcase.json
+ *   {{experiments.seeds}}  {{experiments.base.n}}             values from /api/experiments (experiments.py)
  *   {{live.<algo>.<field>:fmt}}                               the current/last run (demo or preset)
+ *   {{run.<presetId>.<algo>.<field>:fmt}}                     a preset's run (presentation copy)
  *        fields: cost expanded generated hops max_frontier time_ms  cost_ratio  expanded_pct
  *
  * Formats: xN (N decimals + "x"), dN (N decimals), ,N (thousands separators, N decimals),
- *          pN (N decimals + "%"), none (as is).  An unresolvable token renders as TODO(token).
+ *          pN (value already a percentage, + "%"), PN (value is a fraction, x100 + "%"), none (as is).
+ *          An unresolvable token renders as TODO(token).
  */
 import type { AlgoResult, RunResponse } from './types';
 
@@ -15,6 +18,10 @@ export interface TokenContext {
   summary?: Record<string, unknown>[];
   showcase?: Record<string, unknown>;
   live?: RunResponse | null;
+  /** runs of presets by id, for {{run.<presetId>.<algo>.<field>}} (presentation copy) */
+  runs?: Record<string, RunResponse>;
+  /** /api/experiments, for {{experiments.seeds}} etc. */
+  experiments?: Record<string, unknown>;
 }
 
 function format(v: number, fmt: string | undefined): string {
@@ -23,7 +30,8 @@ function format(v: number, fmt: string | undefined): string {
   switch (fmt[0]) {
     case 'x': return `${v.toFixed(n)}x`;
     case 'd': return v.toFixed(n);
-    case 'p': return `${v.toFixed(n)}%`;
+    case 'p': return `${v.toFixed(n)}%`;                 // value is already a percentage (45.9 -> 45.9%)
+    case 'P': return `${(v * 100).toFixed(n)}%`;         // value is a fraction (0.2 -> 20%): rates, optimal_frac
     case ',': return v.toLocaleString('en-US', { minimumFractionDigits: Number(fmt.slice(1)) || 0, maximumFractionDigits: Number(fmt.slice(1)) || 0 });
     default: return String(v);
   }
@@ -49,10 +57,13 @@ export function resolveToken(expr: string, ctx: TokenContext): string | undefine
     const [, exp, cond, algo, field] = parts;
     const row = ctx.summary?.find((r) => r.experiment === exp && r.condition === cond && r.algo === algo);
     v = row?.[field];
-  } else if (parts[0] === 'showcase') {
-    v = parts.slice(1).reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], ctx.showcase);
+  } else if (parts[0] === 'showcase' || parts[0] === 'experiments') {
+    const root = parts[0] === 'showcase' ? ctx.showcase : ctx.experiments;
+    v = parts.slice(1).reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], root);
   } else if (parts[0] === 'live' && parts.length === 3 && ctx.live) {
     v = liveValue(ctx.live, parts[1], parts[2]);
+  } else if (parts[0] === 'run' && parts.length === 4 && ctx.runs?.[parts[1]]) {
+    v = liveValue(ctx.runs[parts[1]], parts[2], parts[3]);
   }
   return typeof v === 'number' ? format(v, fmt) : undefined;
 }
