@@ -31,7 +31,7 @@ npm install
 |---|---|
 | `npm run dev` | FastAPI on :8000 and the Vite dev server on :5173. Open http://localhost:5173 (hot reload for the frontend; **restart after editing Python**, the API does not auto-reload) |
 | `npm run serve` | builds the site, then FastAPI serves site + API on **:8000** (http://localhost:8000, demo at `/demo/`). Use this for recording |
-| `npm run stop` | stops the servers the launcher started (also works if you closed its terminal) |
+| `npm run stop` | stops every server a launcher started (also works if you closed its terminal). `PORT=8001 npm run stop` stops only that port's |
 | `npm test` | `pytest` (course tests + web tests) then the TypeScript typecheck |
 | `PORT=8001 npm run serve` | another port, if 8000 is busy (PowerShell: `$env:PORT=8001; npm run serve`) |
 
@@ -112,7 +112,7 @@ Formats: `x2` = 2 decimals + "x", `d` integer, `p0` value already a percentage, 
 
 ## Tests and visual checks
 
-- `npm test`: course tests, trace tests, API parity (the API returns exactly what `run_algo` and `main.py` print), preset expectations, copy validation, the heuristic scene (h <= h*, consistency, cross-checked with Dijkstra), and the typecheck.
+- `npm test`: course tests, trace tests, API parity (the API returns exactly what `run_algo` and `main.py` print), preset expectations, copy validation, the heuristic scene (h <= h*, consistency, cross-checked with Dijkstra), real-browser checks that the demo's checkboxes, panels and runs agree for every preset (skipped if Playwright/Chromium is not installed), and the typecheck.
 - `python web/scripts/visual_check.py http://localhost:8000` (needs `pip install playwright pillow` and `playwright install chromium`): 9 viewports from 600x800 to 2560x1440 including a 1536x730 laptop at 125% and 1440x900 at DPR 2, for both pages, plus reduced motion. It asserts no overflow, no HUD/universe overlap, no clipped text, DPR-correct canvases, no console errors, and that colour appears only where allowed. Screenshots go to `web/visual_out/`.
 
 ## Layout of `web/`
@@ -132,5 +132,6 @@ scripts/   dev.mjs (launcher), stop.mjs, find_presets.py, visual_check.py, vendo
 
 - The search algorithms and metrics are unchanged. The only edit outside `web/` is the opt-in `record_trace` in `search.py` (off by default; `tests/test_trace.py` proves it changes no metric).
 - Designed for a 1920x1080 recording. Other sizes are usable and scale with `rem`, but are not pixel-matched.
-- The 2x2 race is height-limited at 1080p. `T` in the demo hides the table for larger universes.
+- Each panel fits the projected 2D bounding box of the universe to ~85% of the free area below the HUD, easing as it rotates. At 1080p the 2x2 race is still height-limited (about 320px panels with the table showing): `T` in the demo hides the table for larger universes.
+- A panel for an algorithm that is ticked but was not part of the last run says NOT RUN until you press RUN SEARCH.
 - Fonts: IBM Plex Mono (self-hosted via `@fontsource`); headings use Hershey Simplex stroke data (public domain) vendored from the MIT-licensed `hersheytext` package.
