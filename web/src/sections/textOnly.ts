@@ -5,6 +5,6 @@ import type { SectionModule } from './types';
 export const textOnly: SectionModule = (ctx) => {
   const text = buildText(ctx, { cap: 40 });
   ctx.el.classList.add('single');
-  text.setStatsVisible(true, false);
+  text.decodeStats(1);
   return { update() { /* nothing animates */ } };
 };

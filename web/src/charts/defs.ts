@@ -52,6 +52,11 @@ export const EXPERIMENTS: Record<string, ExperimentDef> = {
   obstacles: { metrics: ['success_rate', 'mean_expanded_pct_of_ucs', 'mean_expanded', 'mean_cost_ratio'], kind: 'line', xTitle: 'OBSTACLE FRACTION' },
   distance: { metrics: ['mean_expanded', 'mean_expanded_pct_of_ucs', 'mean_cost_ratio', 'mean_straight'], kind: 'bars', xTitle: 'START-GOAL DISTANCE' },
   heuristic: { metrics: ['mean_expanded_pct_of_ucs', 'mean_cost_ratio', 'optimal_frac', 'mean_expanded'], kind: 'bars', xBy: 'algo', xTitle: 'HEURISTIC (h = 0, d, 2d)' },
+  hazard_range: { metrics: ['mean_expanded_pct_of_ucs', 'mean_cost_ratio', 'mean_expanded'], kind: 'line', xTitle: 'HAZARD MULTIPLIER: UNIFORM FROM 1 TO MAX' },
+  size_x_hazard: { metrics: ['mean_expanded_pct_of_ucs', 'mean_cost_ratio', 'mean_expanded'], kind: 'bars', xTitle: 'SIZE | HAZARD' },
+  density_x_obstacles: { metrics: ['success_rate', 'mean_expanded_pct_of_ucs', 'mean_cost_ratio'], kind: 'bars', xTitle: 'LINKS PER BODY | OBSTACLES' },
+  heuristic_hazard: { metrics: ['mean_expanded_pct_of_ucs', 'mean_cost_ratio', 'optimal_frac'], kind: 'bars', xBy: 'algo', xTitle: 'HEURISTIC AT HAZARD MAX 10 AND 2' },
+  heuristic_weight: { metrics: ['mean_expanded_pct_of_ucs', 'mean_cost_ratio', 'optimal_frac'], kind: 'bars', xBy: 'algo', xTitle: 'HEURISTIC WEIGHT w (h = w x d)' },
 };
 
 export type Row = Record<string, unknown>;

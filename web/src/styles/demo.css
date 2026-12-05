@@ -131,8 +131,6 @@ body.hide-table #caption, body.hide-table #info, body.hide-table #table { displa
   #stage.stack { display: flex; flex-direction: column; }
   #stage.stack .panel { flex: none; height: clamp(17rem, 62vw, 26rem); }
   #stage.stack .panel.expanded { height: 78vh; }
-  /* one finger scrolls the page; two fingers (pinch) and Ctrl+wheel zoom the panel */
-  #stage.stack .panel-canvas { touch-action: pan-y; }
   #stepinfo { min-width: 0; flex: 1; text-align: left; }
   #scrub { flex: 1 1 100%; order: 9; }
 }

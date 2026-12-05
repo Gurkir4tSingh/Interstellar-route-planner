@@ -43,62 +43,29 @@ export function drawOn(h: HTMLElement, seconds = 1.1) {
   });
 }
 
-/** How long a stat's scramble takes to settle. Fixed and time-based, never tied to scroll position. */
-export const DECODE_MS = 600;
-
-/**
- * A big number from real data. It is hidden until the beat that reveals it, then scrambles and decodes
- * into place over DECODE_MS and ALWAYS finishes (a timer backstop settles it even if the tab throttles
- * animation frames). Backward arrival and reduced motion show the final value immediately: a frozen
- * scramble is never visible. `data-final` / `data-shown` expose the text for tests.
- */
+/** A big number that scrambles and decodes into place (numbers come from real data tokens). */
 export class StatWidget {
   readonly el = document.createElement('div');
   private val = document.createElement('div');
   private readonly final: string;
-  private raf = 0;
-  private timer = 0;
+  private shown = '';
 
   constructor(label: string, raw: string, ctx: SectionCtx) {
     this.final = resolveTokens(raw, ctx.data.tokens).toUpperCase();
-    this.el.className = 'stat pending';
-    this.el.dataset.final = this.final;
-    this.el.dataset.shown = '';
+    this.el.className = 'stat';
     const l = document.createElement('div');
     l.className = 'stat-label'; l.textContent = label;
     this.val.className = 'stat-value';
     this.el.append(l, this.val);
+    this.set(0);
   }
 
-  private paint(text: string) {
-    this.el.dataset.shown = text;
+  /** p: 0 = scrambled, 1 = settled */
+  set(p: number) {
+    const text = p >= 1 ? this.final : decodeText(this.final, p);
+    if (text === this.shown && p >= 1) return;
+    this.shown = text;
     this.val.replaceChildren(strokeTextSVG(text, Math.max(22, 34 * uiScale()), { lineWidth: 2 }));
-  }
-
-  private cancel() { cancelAnimationFrame(this.raf); window.clearTimeout(this.timer); }
-
-  /** not yet revealed: invisible (it keeps its space, so the layout does not jump) */
-  hide() {
-    this.cancel();
-    this.el.classList.add('pending');
-    this.el.dataset.shown = '';
-    this.val.replaceChildren();
-  }
-
-  /** reveal: animate = scramble to the final value over DECODE_MS, otherwise show it immediately */
-  show(animate: boolean) {
-    this.cancel();
-    this.el.classList.remove('pending');
-    if (!animate) { this.paint(this.final); return; }
-    const t0 = performance.now();
-    const step = () => {
-      const p = (performance.now() - t0) / DECODE_MS;
-      if (p >= 1) { this.paint(this.final); return; }
-      this.paint(decodeText(this.final, p));
-      this.raf = requestAnimationFrame(step);
-    };
-    step();
-    this.timer = window.setTimeout(() => { this.cancel(); this.paint(this.final); }, DECODE_MS + 150);   // backstop
   }
 }
 
@@ -108,11 +75,8 @@ export interface TextParts {
   /** show the caption of a beat; {{scene.x}} placeholders are filled from `scene` */
   showBeat(name: string | null): void;
   setSceneTokens(t: Record<string, string>): void;
-  /**
-   * Reveal or hide all stats. visible=true with animate=true scrambles them into place (~600 ms, always
-   * completes); animate=false shows the final values at once. visible=false hides them again.
-   */
-  setStatsVisible(visible: boolean, animate: boolean): void;
+  /** decode the stats: 0 scrambled .. 1 settled */
+  decodeStats(p: number): void;
 }
 
 /** Builds the left column: kicker, stroke heading, copy, stats, beat caption. */
@@ -166,7 +130,7 @@ export function buildText(ctx: SectionCtx, opts: { cap?: number } = {}): TextPar
       if (!ctx.reduced) gsap.fromTo(caption, { opacity: 0.2 }, { opacity: 1, duration: 0.35, ease: 'power1.out' });
     },
     setSceneTokens(t) { scene = t; render(); },
-    setStatsVisible(visible, animate) { for (const st of stats) (visible ? st.show(animate && !ctx.reduced) : st.hide()); },
+    decodeStats(p) { for (const s of stats) s.set(p); },
   };
 }
 

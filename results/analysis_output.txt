@@ -1,0 +1,396 @@
+
+=== size ===
+-- 50
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00          21.90                    100.00          0.03
+greedy           1.00          1.00             1.26            1.89          0.20           5.03                     27.12          0.01
+ astar           1.00          1.00             1.00            1.00          1.00          18.73                     83.95          0.03
+   bfs           1.00          1.00             1.31            2.04          0.23          12.67                     52.58          0.01
+-- 100
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00          43.30                    100.00          0.04
+greedy           1.00          1.00             1.36            2.15          0.30           7.13                     23.77          0.02
+ astar           1.00          1.00             1.00            1.00          1.00          36.67                     80.69          0.05
+   bfs           1.00          1.00             1.30            2.02          0.27          34.13                     72.93          0.01
+-- 250
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         138.73                    100.00          0.16
+greedy           1.00          1.00             1.41            2.17          0.03          10.77                      8.60          0.02
+ astar           1.00          1.00             1.00            1.00          1.00         113.90                     80.20          0.15
+   bfs           1.00          1.00             1.35            2.07          0.07          99.17                     67.57          0.04
+-- 500
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         259.57                    100.00          0.44
+greedy           1.00          1.00             1.54            2.85          0.10          14.17                      6.66          0.04
+ astar           1.00          1.00             1.00            1.00          1.00         209.70                     75.64          0.43
+   bfs           1.00          1.00             1.40            2.88          0.13         224.53                     83.94          0.14
+-- 1000
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         462.00                    100.00          0.71
+greedy           1.00          1.00             1.44            2.32          0.03          16.17                      5.15          0.04
+ astar           1.00          1.00             1.00            1.00          1.00         359.90                     73.46          0.59
+   bfs           1.00          1.00             1.32            1.79          0.03         378.80                     78.60          0.19
+-- 2500
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00        1053.23                    100.00          2.75
+greedy           1.00          1.00             1.60            2.76          0.07          24.70                      7.33          0.11
+ astar           1.00          1.00             1.00            1.00          1.00         798.17                     71.45          2.22
+   bfs           1.00          1.00             1.35            1.82          0.07         893.20                     85.80          0.74
+-- 5000
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00        2667.03                    100.00          6.35
+greedy           1.00          1.00             1.65            3.68          0.00          33.07                      1.62          0.15
+ astar           1.00          1.00             1.00            1.00          1.00        2105.87                     75.07          5.18
+   bfs           1.00          1.00             1.39            2.01          0.00        2432.00                     85.34          1.97
+
+=== density ===
+-- k=2
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           0.13          0.13             1.00            1.00          1.00         183.75                    100.00          0.22
+greedy           0.13          0.13             1.04            1.15          0.50          97.00                     51.96          0.15
+ astar           0.13          0.13             1.00            1.00          1.00         171.50                     90.47          0.28
+   bfs           0.13          0.13             1.01            1.02          0.75         184.50                     90.61          0.10
+-- k=3
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           0.97          0.97             1.00            1.00          1.00         430.48                    100.00          0.62
+greedy           0.97          0.97             1.42            2.66          0.03          36.93                     11.23          0.07
+ astar           0.97          0.97             1.00            1.00          1.00         367.97                     82.18          0.57
+   bfs           0.97          0.97             1.14            1.52          0.10         403.83                     92.30          0.21
+-- k=4
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           0.97          0.97             1.00            1.00          1.00         457.10                    100.00          0.79
+greedy           0.97          0.97             1.48            3.09          0.03          17.97                      5.28          0.05
+ astar           0.97          0.97             1.00            1.00          1.00         360.59                     75.59          0.65
+   bfs           0.97          0.97             1.26            1.64          0.03         361.03                     80.14          0.20
+-- k=6
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         450.67                    100.00          0.82
+greedy           1.00          1.00             1.66            3.16          0.00          11.63                      3.79          0.04
+ astar           1.00          1.00             1.00            1.00          1.00         319.67                     68.81          0.62
+   bfs           1.00          1.00             1.50            1.85          0.03         369.77                     83.11          0.22
+
+=== hazard ===
+-- constant
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         457.70                    100.00          0.61
+greedy           1.00          1.00             1.12            1.50          0.17          16.17                      5.49          0.04
+ astar           1.00          1.00             1.00            1.00          1.00          88.57                     18.85          0.14
+   bfs           1.00          1.00             1.08            1.35          0.17         378.80                     77.01          0.18
+-- uniform
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         462.00                    100.00          0.69
+greedy           1.00          1.00             1.44            2.32          0.03          16.17                      5.15          0.04
+ astar           1.00          1.00             1.00            1.00          1.00         359.90                     73.46          0.59
+   bfs           1.00          1.00             1.32            1.79          0.03         378.80                     78.60          0.20
+-- exponential
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         459.80                    100.00          0.71
+greedy           1.00          1.00             1.50            2.70          0.07          16.17                      6.12          0.04
+ astar           1.00          1.00             1.00            1.00          1.00         272.80                     54.77          0.46
+   bfs           1.00          1.00             1.50            2.63          0.07         378.80                     78.88          0.19
+-- heavy
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         462.60                    100.00          0.66
+greedy           1.00          1.00             1.60            3.01          0.07          16.17                      5.93          0.04
+ astar           1.00          1.00             1.00            1.00          1.00         214.77                     42.60          0.35
+   bfs           1.00          1.00             1.65            3.19          0.07         378.80                     78.02          0.19
+
+=== obstacles ===
+-- 0%
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         457.77                    100.00          0.72
+greedy           1.00          1.00             1.56            2.72          0.07          13.63                      5.16          0.04
+ astar           1.00          1.00             1.00            1.00          1.00         346.27                     69.18          0.58
+   bfs           1.00          1.00             1.49            3.45          0.07         354.90                     73.97          0.19
+-- 10%
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         462.00                    100.00          1.06
+greedy           1.00          1.00             1.44            2.32          0.03          16.17                      5.15          0.06
+ astar           1.00          1.00             1.00            1.00          1.00         359.90                     73.46          0.91
+   bfs           1.00          1.00             1.32            1.79          0.03         378.80                     78.60          0.27
+-- 20%
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         335.23                    100.00          0.66
+greedy           1.00          1.00             1.49            4.28          0.03          18.30                     10.08          0.06
+ astar           1.00          1.00             1.00            1.00          1.00         272.97                     76.63          0.58
+   bfs           1.00          1.00             1.30            1.88          0.03         278.43                     85.47          0.18
+-- 30%
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           0.97          0.97             1.00            1.00          1.00         326.21                    100.00          0.49
+greedy           0.97          0.97             1.28            1.77          0.14          26.38                     11.00          0.06
+ astar           0.97          0.97             1.00            1.00          1.00         278.48                     81.59          0.48
+   bfs           0.97          0.97             1.19            1.50          0.14         280.34                     80.92          0.15
+-- 40%
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           0.67          0.67             1.00            1.00          1.00         291.80                    100.00          0.32
+greedy           0.67          0.67             1.25            1.63          0.05          65.35                     23.03          0.09
+ astar           0.67          0.67             1.00            1.00          1.00         265.10                     89.20          0.32
+   bfs           0.67          0.67             1.15            1.53          0.05         249.05                     85.44          0.11
+
+=== distance ===
+-- near
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         141.83                    100.00          0.25
+greedy           1.00          1.00             1.32            2.37          0.13           9.23                      8.74          0.04
+ astar           1.00          1.00             1.00            1.00          1.00          96.53                     66.74          0.20
+   bfs           1.00          1.00             1.29            1.87          0.07          86.63                     59.39          0.05
+-- mid
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         431.53                    100.00          0.74
+greedy           1.00          1.00             1.49            3.17          0.03          19.07                      4.36          0.05
+ astar           1.00          1.00             1.00            1.00          1.00         305.43                     68.31          0.57
+   bfs           1.00          1.00             1.29            1.78          0.03         336.07                     82.12          0.19
+-- far
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         754.20                    100.00          1.12
+greedy           1.00          1.00             1.59            2.76          0.00          22.70                      3.03          0.05
+ astar           1.00          1.00             1.00            1.00          1.00         629.23                     81.57          1.00
+   bfs           1.00          1.00             1.36            1.71          0.00         692.50                     93.12          0.33
+
+=== heuristic ===
+-- n=1000
+    algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+     ucs           1.00          1.00             1.00            1.00          1.00         462.00                    100.00          0.77
+astar_h0           1.00          1.00             1.00            1.00          1.00         462.00                    100.00          0.78
+   astar           1.00          1.00             1.00            1.00          1.00         359.90                     73.46          0.64
+astar_w2           1.00          1.00             1.00            1.00          0.97         265.43                     52.11          0.47
+-- n=5000
+    algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+     ucs           1.00          1.00             1.00            1.00          1.00        2667.03                    100.00          5.39
+astar_h0           1.00          1.00             1.00            1.00          1.00        2667.03                    100.00          5.57
+   astar           1.00          1.00             1.00            1.00          1.00        2105.87                     75.07          4.23
+astar_w2           1.00          1.00             1.00            1.01          0.97        1546.20                     53.57          3.15
+
+=== hazard_range ===
+-- max=1
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         457.70                    100.00          0.99
+greedy           1.00          1.00             1.12            1.50          0.17          16.17                      5.49          0.06
+ astar           1.00          1.00             1.00            1.00          1.00          88.57                     18.85          0.23
+   bfs           1.00          1.00             1.08            1.35          0.17         378.80                     77.01          0.30
+-- max=2
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         458.10                    100.00          0.82
+greedy           1.00          1.00             1.18            1.79          0.13          16.17                      5.30          0.06
+ astar           1.00          1.00             1.00            1.00          1.00         179.73                     35.20          0.36
+   bfs           1.00          1.00             1.11            1.39          0.13         378.80                     77.75          0.24
+-- max=3
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         462.30                    100.00          0.85
+greedy           1.00          1.00             1.23            1.94          0.10          16.17                      5.34          0.05
+ astar           1.00          1.00             1.00            1.00          1.00         231.43                     45.44          0.46
+   bfs           1.00          1.00             1.15            1.48          0.07         378.80                     77.57          0.22
+-- max=5
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         461.90                    100.00          0.94
+greedy           1.00          1.00             1.32            2.13          0.03          16.17                      5.31          0.06
+ astar           1.00          1.00             1.00            1.00          1.00         293.30                     58.30          0.65
+   bfs           1.00          1.00             1.22            1.61          0.03         378.80                     77.95          0.28
+-- max=10
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         462.00                    100.00          0.84
+greedy           1.00          1.00             1.44            2.32          0.03          16.17                      5.15          0.05
+ astar           1.00          1.00             1.00            1.00          1.00         359.90                     73.46          0.70
+   bfs           1.00          1.00             1.32            1.79          0.03         378.80                     78.60          0.24
+
+=== size_x_hazard ===
+-- n=100|constant
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00          44.87                    100.00          0.04
+greedy           1.00          1.00             1.10            1.74          0.47           7.13                     21.84          0.02
+ astar           1.00          1.00             1.00            1.00          1.00          15.03                     33.95          0.02
+   bfs           1.00          1.00             1.04            1.39          0.57          34.13                     67.26          0.02
+-- n=100|uniform
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00          43.30                    100.00          0.05
+greedy           1.00          1.00             1.36            2.15          0.30           7.13                     23.77          0.02
+ astar           1.00          1.00             1.00            1.00          1.00          36.67                     80.69          0.05
+   bfs           1.00          1.00             1.30            2.02          0.27          34.13                     72.93          0.01
+-- n=100|heavy
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00          42.43                    100.00          0.07
+greedy           1.00          1.00             1.50            2.61          0.17           7.13                     24.22          0.03
+ astar           1.00          1.00             1.00            1.00          1.00          26.27                     59.43          0.06
+   bfs           1.00          1.00             1.38            3.04          0.23          34.13                     72.58          0.02
+-- n=500|constant
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         262.87                    100.00          0.38
+greedy           1.00          1.00             1.16            1.74          0.27          14.17                      6.83          0.04
+ astar           1.00          1.00             1.00            1.00          1.00          73.80                     24.98          0.14
+   bfs           1.00          1.00             1.07            1.42          0.37         224.53                     80.01          0.12
+-- n=500|uniform
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         259.57                    100.00          0.36
+greedy           1.00          1.00             1.54            2.85          0.10          14.17                      6.66          0.03
+ astar           1.00          1.00             1.00            1.00          1.00         209.70                     75.64          0.32
+   bfs           1.00          1.00             1.40            2.88          0.13         224.53                     83.94          0.11
+-- n=500|heavy
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         265.23                    100.00          0.36
+greedy           1.00          1.00             1.75            3.01          0.13          14.17                      6.84          0.03
+ astar           1.00          1.00             1.00            1.00          1.00         137.00                     46.89          0.22
+   bfs           1.00          1.00             1.51            2.80          0.20         224.53                     83.89          0.11
+-- n=1000|constant
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         457.70                    100.00          0.59
+greedy           1.00          1.00             1.12            1.50          0.17          16.17                      5.49          0.04
+ astar           1.00          1.00             1.00            1.00          1.00          88.57                     18.85          0.15
+   bfs           1.00          1.00             1.08            1.35          0.17         378.80                     77.01          0.18
+-- n=1000|uniform
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         462.00                    100.00          0.84
+greedy           1.00          1.00             1.44            2.32          0.03          16.17                      5.15          0.05
+ astar           1.00          1.00             1.00            1.00          1.00         359.90                     73.46          0.70
+   bfs           1.00          1.00             1.32            1.79          0.03         378.80                     78.60          0.23
+-- n=1000|heavy
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         462.60                    100.00          0.83
+greedy           1.00          1.00             1.60            3.01          0.07          16.17                      5.93          0.05
+ astar           1.00          1.00             1.00            1.00          1.00         214.77                     42.60          0.40
+   bfs           1.00          1.00             1.65            3.19          0.07         378.80                     78.02          0.23
+-- n=2500|constant
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00        1034.17                    100.00          1.54
+greedy           1.00          1.00             1.25            1.78          0.13          24.70                      6.57          0.07
+ astar           1.00          1.00             1.00            1.00          1.00         200.43                     19.60          0.36
+   bfs           1.00          1.00             1.06            1.19          0.20         893.20                     78.96          0.52
+-- n=2500|uniform
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00        1053.23                    100.00          2.36
+greedy           1.00          1.00             1.60            2.76          0.07          24.70                      7.33          0.09
+ astar           1.00          1.00             1.00            1.00          1.00         798.17                     71.45          1.93
+   bfs           1.00          1.00             1.35            1.82          0.07         893.20                     85.80          0.71
+-- n=2500|heavy
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00        1051.53                    100.00          2.28
+greedy           1.00          1.00             1.78            3.28          0.07          24.70                      5.38          0.10
+ astar           1.00          1.00             1.00            1.00          1.00         502.47                     40.57          1.17
+   bfs           1.00          1.00             1.52            3.52          0.07         893.20                     79.34          0.69
+
+=== density_x_obstacles ===
+-- k=2|0%
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           0.80          0.80             1.00            1.00          1.00         433.12                    100.00          0.52
+greedy           0.80          0.80             1.18            1.81          0.17          75.92                     21.17          0.11
+ astar           0.80          0.80             1.00            1.00          1.00         402.29                     91.15          0.53
+   bfs           0.80          0.80             1.04            1.16          0.17         401.79                     91.11          0.19
+-- k=2|10%
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           0.13          0.13             1.00            1.00          1.00         183.75                    100.00          0.15
+greedy           0.13          0.13             1.04            1.15          0.50          97.00                     51.96          0.10
+ astar           0.13          0.13             1.00            1.00          1.00         171.50                     90.47          0.15
+   bfs           0.13          0.13             1.01            1.02          0.75         184.50                     90.61          0.06
+-- k=2|20%
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           0.00          0.00              NaN             NaN           NaN            NaN                       NaN           NaN
+greedy           0.00          0.00              NaN             NaN           NaN            NaN                       NaN           NaN
+ astar           0.00          0.00              NaN             NaN           NaN            NaN                       NaN           NaN
+   bfs           0.00          0.00              NaN             NaN           NaN            NaN                       NaN           NaN
+-- k=2|30%
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           0.10          0.10             1.00            1.00          1.00          12.67                    100.00          0.01
+greedy           0.10          0.10             1.00            1.00          1.00           6.67                     55.43          0.03
+ astar           0.10          0.10             1.00            1.00          1.00          12.33                     96.97          0.03
+   bfs           0.10          0.10             1.00            1.00          1.00          11.00                     67.05          0.00
+-- k=3|0%
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         445.40                    100.00          0.81
+greedy           1.00          1.00             1.36            2.47          0.17          20.13                      6.98          0.06
+ astar           1.00          1.00             1.00            1.00          1.00         359.70                     76.15          0.70
+   bfs           1.00          1.00             1.16            1.90          0.17         368.20                     82.13          0.22
+-- k=3|10%
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           0.97          0.97             1.00            1.00          1.00         430.48                    100.00          0.64
+greedy           0.97          0.97             1.42            2.66          0.03          36.93                     11.23          0.08
+ astar           0.97          0.97             1.00            1.00          1.00         367.97                     82.18          0.58
+   bfs           0.97          0.97             1.14            1.52          0.10         403.83                     92.30          0.21
+-- k=3|20%
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           0.77          0.77             1.00            1.00          1.00         307.00                    100.00          0.31
+greedy           0.77          0.77             1.26            1.77          0.09          49.57                     16.01          0.07
+ astar           0.77          0.77             1.00            1.00          1.00         279.17                     85.39          0.31
+   bfs           0.77          0.77             1.12            1.76          0.13         284.00                     91.68          0.11
+-- k=3|30%
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           0.47          0.47             1.00            1.00          1.00         138.64                    100.00          0.18
+greedy           0.47          0.47             1.17            1.48          0.07          38.43                     29.32          0.07
+ astar           0.47          0.47             1.00            1.00          1.00         126.93                     90.41          0.20
+   bfs           0.47          0.47             1.10            1.48          0.21         128.71                     84.69          0.06
+-- k=4|0%
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         438.93                    100.00          0.78
+greedy           1.00          1.00             1.58            2.57          0.07          14.00                      4.93          0.04
+ astar           1.00          1.00             1.00            1.00          1.00         324.63                     69.83          0.66
+   bfs           1.00          1.00             1.36            2.07          0.07         345.57                     73.05          0.21
+-- k=4|10%
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           0.97          0.97             1.00            1.00          1.00         457.10                    100.00          0.67
+greedy           0.97          0.97             1.48            3.09          0.03          17.97                      5.28          0.04
+ astar           0.97          0.97             1.00            1.00          1.00         360.59                     75.59          0.57
+   bfs           0.97          0.97             1.26            1.64          0.03         361.03                     80.14          0.18
+-- k=4|20%
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           0.97          0.97             1.00            1.00          1.00         343.93                    100.00          0.48
+greedy           0.97          0.97             1.45            2.74          0.10          21.48                      6.93          0.05
+ astar           0.97          0.97             1.00            1.00          1.00         278.79                     77.66          0.44
+   bfs           0.97          0.97             1.20            1.77          0.07         284.59                     80.49          0.14
+-- k=4|30%
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           0.93          0.93             1.00            1.00          1.00         280.93                    100.00          0.35
+greedy           0.93          0.93             1.39            2.13          0.04          35.00                     15.64          0.06
+ astar           0.93          0.93             1.00            1.00          1.00         237.25                     82.14          0.37
+   bfs           0.93          0.93             1.17            1.64          0.04         241.14                     79.13          0.13
+-- k=6|0%
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         483.53                    100.00          0.93
+greedy           1.00          1.00             1.73            3.44          0.00           9.60                      3.08          0.04
+ astar           1.00          1.00             1.00            1.00          1.00         327.53                     63.39          0.69
+   bfs           1.00          1.00             1.59            3.44          0.00         337.43                     62.20          0.21
+-- k=6|10%
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         450.67                    100.00          0.92
+greedy           1.00          1.00             1.66            3.16          0.00          11.63                      3.79          0.04
+ astar           1.00          1.00             1.00            1.00          1.00         319.67                     68.81          0.70
+   bfs           1.00          1.00             1.50            1.85          0.03         369.77                     83.11          0.24
+-- k=6|20%
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         361.10                    100.00          0.64
+greedy           1.00          1.00             1.60            2.77          0.00          11.40                      4.79          0.04
+ astar           1.00          1.00             1.00            1.00          1.00         269.17                     70.14          0.51
+   bfs           1.00          1.00             1.44            2.34          0.00         279.53                     74.51          0.16
+-- k=6|30%
+  algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+   ucs           1.00          1.00             1.00            1.00          1.00         321.93                    100.00          0.51
+greedy           1.00          1.00             1.48            2.53          0.03          14.40                      8.50          0.04
+ astar           1.00          1.00             1.00            1.00          1.00         250.27                     74.08          0.44
+   bfs           1.00          1.00             1.34            2.24          0.07         253.57                     76.30          0.14
+
+=== heuristic_hazard ===
+-- max=10
+    algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+     ucs           1.00          1.00             1.00            1.00          1.00         462.00                    100.00          0.69
+astar_h0           1.00          1.00             1.00            1.00          1.00         462.00                    100.00          0.73
+   astar           1.00          1.00             1.00            1.00          1.00         359.90                     73.46          0.56
+astar_w2           1.00          1.00             1.00            1.00          0.97         265.43                     52.11          0.43
+-- max=2
+    algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+     ucs           1.00          1.00             1.00            1.00          1.00         458.10                    100.00          0.76
+astar_h0           1.00          1.00             1.00            1.00          1.00         458.10                    100.00          0.78
+   astar           1.00          1.00             1.00            1.00          1.00         179.73                     35.20          0.33
+astar_w2           1.00          1.00             1.01            1.05          0.77          47.97                     11.21          0.10
+
+=== heuristic_weight ===
+-- max=10
+    algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+     ucs           1.00          1.00             1.00            1.00          1.00         462.00                    100.00          0.67
+   astar           1.00          1.00             1.00            1.00          1.00         359.90                     73.46          0.55
+astar_w2           1.00          1.00             1.00            1.00          0.97         265.43                     52.11          0.41
+astar_w3           1.00          1.00             1.00            1.04          0.70         184.10                     36.23          0.29
+astar_w5           1.00          1.00             1.02            1.15          0.47          84.73                     17.98          0.14
+-- max=3
+    algo  solvable_rate  success_rate  mean_cost_ratio  max_cost_ratio  optimal_frac  mean_expanded  mean_expanded_pct_of_ucs  mean_time_ms
+     ucs           1.00          1.00             1.00            1.00          1.00         462.30                    100.00          0.75
+   astar           1.00          1.00             1.00            1.00          1.00         231.43                     45.44          0.45
+astar_w2           1.00          1.00             1.00            1.04          0.73          84.20                     17.48          0.17
+astar_w3           1.00          1.00             1.02            1.11          0.47          36.67                      9.33          0.09
+astar_w5           1.00          1.00             1.10            1.35          0.23          20.83                      6.47          0.06

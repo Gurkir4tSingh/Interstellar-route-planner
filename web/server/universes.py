@@ -5,12 +5,12 @@ from universe import generate_universe
 
 def universe_key(d: dict) -> tuple:
     return (int(d["n"]), int(d["seed"]), int(d["k_min"]), int(d["k_max"]),
-            str(d["hazard"]), float(d["obstacle_frac"]))
+            str(d["hazard"]), float(d["obstacle_frac"]), float(d.get("hazard_max", 10.0)))
 
 
 @lru_cache(maxsize=16)
-def get_universe(n, seed, k_min, k_max, hazard, obstacle_frac):
-    return generate_universe(n, seed, k_min, k_max, hazard, obstacle_frac)
+def get_universe(n, seed, k_min, k_max, hazard, obstacle_frac, hazard_max=10.0):
+    return generate_universe(n, seed, k_min, k_max, hazard, obstacle_frac, hazard_max=hazard_max)
 
 
 def build(d: dict):

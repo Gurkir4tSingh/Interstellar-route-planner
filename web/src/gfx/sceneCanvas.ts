@@ -1,6 +1,4 @@
-import { Camera, type WheelMode } from './camera';
-import { frozen, FROZEN_NOW } from '@/core/testmode';
-import { registerZoomTargets } from './zoom';
+import { Camera } from './camera';
 
 /** A canvas that fills its host: DPR-aware (max 2), resize-safe, drawing only while on screen. */
 export class SceneCanvas {
@@ -12,14 +10,13 @@ export class SceneCanvas {
   private visible = true;
   private last = performance.now();
 
-  constructor(readonly host: HTMLElement, private onDraw: (ctx: CanvasRenderingContext2D, w: number, h: number, now: number) => void, wheel: WheelMode = 'ctrl') {
+  constructor(readonly host: HTMLElement, private onDraw: (ctx: CanvasRenderingContext2D, w: number, h: number, now: number) => void) {
     this.canvas.className = 'scene-canvas';
     host.append(this.canvas);
     this.ctx = this.canvas.getContext('2d')!;
     new ResizeObserver(() => this.resize()).observe(host);
     new IntersectionObserver((e) => { this.visible = e.some((x) => x.isIntersecting); }).observe(host);
-    this.camera.bind(this.canvas, { wheel });          // presentation scenes: plain wheel scrolls the page, Ctrl+wheel zooms
-    registerZoomTargets(() => [this.camera]);
+    this.camera.bind(this.canvas);
     requestAnimationFrame(this.frame);
   }
 
@@ -35,13 +32,13 @@ export class SceneCanvas {
     const dt = Math.min(0.1, (now - this.last) / 1000);
     this.last = now;
     if (this.visible && this.w > 1) {
-      if (!frozen()) this.camera.tick(dt);
+      this.camera.tick(dt);
       const { ctx } = this;
       const dpr = this.canvas.width / this.w;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalAlpha = 1; ctx.setLineDash([]); ctx.shadowBlur = 0;
       ctx.fillStyle = '#000'; ctx.fillRect(0, 0, this.w, this.h);
-      this.onDraw(ctx, this.w, this.h, frozen() ? FROZEN_NOW : now);
+      this.onDraw(ctx, this.w, this.h, now);
     }
     requestAnimationFrame(this.frame);
   };

@@ -1,0 +1,174 @@
+{
+ "unsolvable": {
+  "density/k=2": 26,
+  "density/k=3": 1,
+  "density/k=4": 1,
+  "obstacles/30%": 1,
+  "obstacles/40%": 10,
+  "density_x_obstacles/k=2|0%": 6,
+  "density_x_obstacles/k=2|10%": 26,
+  "density_x_obstacles/k=2|20%": 30,
+  "density_x_obstacles/k=2|30%": 27,
+  "density_x_obstacles/k=3|10%": 1,
+  "density_x_obstacles/k=3|20%": 7,
+  "density_x_obstacles/k=3|30%": 16,
+  "density_x_obstacles/k=4|10%": 1,
+  "density_x_obstacles/k=4|20%": 1,
+  "density_x_obstacles/k=4|30%": 2
+ },
+ "instances_total": 1860,
+ "instances_unsolvable": 156,
+ "greedy": {
+  "runs": 1524,
+  "non_optimal": 1375,
+  "non_optimal_pct": 90.22,
+  "worst": [
+   {
+    "experiment": "obstacles",
+    "condition": "20%",
+    "seed": 23,
+    "cost_ratio": 4.278,
+    "expanded": 21,
+    "ucs_expanded": 88
+   },
+   {
+    "experiment": "size",
+    "condition": "5000",
+    "seed": 26,
+    "cost_ratio": 3.681,
+    "expanded": 41,
+    "ucs_expanded": 467
+   },
+   {
+    "experiment": "density_x_obstacles",
+    "condition": "k=6|0%",
+    "seed": 20,
+    "cost_ratio": 3.44,
+    "expanded": 3,
+    "ucs_expanded": 23
+   },
+   {
+    "experiment": "size_x_hazard",
+    "condition": "n=2500|heavy",
+    "seed": 19,
+    "cost_ratio": 3.282,
+    "expanded": 101,
+    "ucs_expanded": 1999
+   },
+   {
+    "experiment": "distance",
+    "condition": "mid",
+    "seed": 15,
+    "cost_ratio": 3.166,
+    "expanded": 100,
+    "ucs_expanded": 628
+   }
+  ]
+ },
+ "bfs": {
+  "runs": 1524,
+  "non_optimal": 1353,
+  "non_optimal_pct": 88.78,
+  "worst": [
+   {
+    "experiment": "size_x_hazard",
+    "condition": "n=2500|heavy",
+    "seed": 25,
+    "cost_ratio": 3.524,
+    "expanded": 474,
+    "ucs_expanded": 573
+   },
+   {
+    "experiment": "obstacles",
+    "condition": "0%",
+    "seed": 20,
+    "cost_ratio": 3.452,
+    "expanded": 13,
+    "ucs_expanded": 16
+   },
+   {
+    "experiment": "density_x_obstacles",
+    "condition": "k=6|0%",
+    "seed": 20,
+    "cost_ratio": 3.44,
+    "expanded": 3,
+    "ucs_expanded": 23
+   },
+   {
+    "experiment": "hazard",
+    "condition": "heavy",
+    "seed": 12,
+    "cost_ratio": 3.188,
+    "expanded": 37,
+    "ucs_expanded": 63
+   },
+   {
+    "experiment": "size_x_hazard",
+    "condition": "n=1000|heavy",
+    "seed": 12,
+    "cost_ratio": 3.188,
+    "expanded": 37,
+    "ucs_expanded": 63
+   }
+  ]
+ },
+ "astar": {
+  "runs": 1704,
+  "non_optimal": 0,
+  "non_optimal_pct": 0.0,
+  "worst": []
+ },
+ "astar_w2": {
+  "runs": 180,
+  "non_optimal": 19,
+  "non_optimal_pct": 10.56,
+  "worst": [
+   {
+    "experiment": "heuristic_hazard",
+    "condition": "max=2",
+    "seed": 9,
+    "cost_ratio": 1.054,
+    "expanded": 26,
+    "ucs_expanded": 750
+   },
+   {
+    "experiment": "heuristic_hazard",
+    "condition": "max=2",
+    "seed": 25,
+    "cost_ratio": 1.044,
+    "expanded": 168,
+    "ucs_expanded": 885
+   },
+   {
+    "experiment": "heuristic_weight",
+    "condition": "max=3",
+    "seed": 29,
+    "cost_ratio": 1.038,
+    "expanded": 60,
+    "ucs_expanded": 598
+   },
+   {
+    "experiment": "heuristic_hazard",
+    "condition": "max=2",
+    "seed": 10,
+    "cost_ratio": 1.028,
+    "expanded": 61,
+    "ucs_expanded": 329
+   },
+   {
+    "experiment": "heuristic_weight",
+    "condition": "max=3",
+    "seed": 3,
+    "cost_ratio": 1.027,
+    "expanded": 200,
+    "ucs_expanded": 738
+   }
+  ]
+ },
+ "astar_h0": {
+  "runs": 120,
+  "non_optimal": 0,
+  "non_optimal_pct": 0.0,
+  "worst": []
+ }
+}

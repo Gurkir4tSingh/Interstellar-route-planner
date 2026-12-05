@@ -21,7 +21,8 @@ from universe import Universe
 
 ALGOS = ("ucs", "greedy", "astar", "bfs")
 ALGO_LABEL = {"ucs": "UCS", "greedy": "Greedy", "astar": "A*", "bfs": "BFS",
-              "astar_h0": "A* (h=0)", "astar_w2": "A* (2x h)"}
+              "astar_h0": "A* (h=0)", "astar_w2": "A* (2x h)", "astar_w3": "A* (3x h)",
+              "astar_w5": "A* (5x h)"}
 
 
 @dataclass
@@ -177,5 +178,8 @@ def run_algo(name: str, U: Universe, start: int, goal: int, record_explored: boo
                           record_explored=record_explored, record_trace=record_trace)
     if name == "astar_w2":
         return best_first(U, start, goal, "astar", h_weight=2.0, label="astar_w2",
+                          record_explored=record_explored, record_trace=record_trace)
+    if name in ("astar_w3", "astar_w5"):
+        return best_first(U, start, goal, "astar", h_weight=float(name[-1]), label=name,
                           record_explored=record_explored, record_trace=record_trace)
     raise ValueError(f"unknown algorithm: {name}")

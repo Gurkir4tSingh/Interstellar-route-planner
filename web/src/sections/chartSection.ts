@@ -24,15 +24,9 @@ export const chartSection: SectionModule = (ctx) => {
   host.className = 'chart-host';
   ctx.visual.append(tabs, host);
 
-  // Beats: 1 = empty chart, 2 = chart drawn (scroll-scrubbed), 3 = the stats are revealed (only if the
-  // section has stats; without them the section has two beats, so no beat is a no-op).
-  const hasStats = ctx.copy.stats.length > 0;
-  const marks = hasStats ? [0, 0.6, 1] : [0, 1];
-  const drawn = marks[1];
-
   let chart: ChartHandle | null = null;
   let p = ctx.reduced || ctx.narrow ? 1 : 0;
-  const draw = () => chart?.draw(clamp01(p / drawn));
+  const draw = () => chart?.draw(clamp01(p / 0.7));
   const build = () => {
     chart?.destroy();
     chart = renderChart(host, buildSpec(rows, experiment, metric, def, ctx.data.label));
@@ -47,24 +41,10 @@ export const chartSection: SectionModule = (ctx) => {
     return [m, b] as const;
   });
   build();
-
-  // Stats are time-based, not scroll-scrubbed: reaching the last beat triggers the reveal once and it
-  // runs to completion. Arriving from further on (scrolling backward) or reduced motion: final value now.
-  let statsOn = false;
-  let lastP = -1;
-  const syncStats = (prog: number) => {
-    if (!hasStats) return;
-    const want = prog >= 1 - 0.004;
-    if (want !== statsOn) {
-      statsOn = want;
-      text.setStatsVisible(want, want && prog >= lastP && lastP >= 0);
-    }
-    lastP = prog;
-  };
-  syncStats(p);
+  text.decodeStats(p >= 1 ? 1 : 0);
 
   return {
-    marks,
-    update(prog) { p = prog; draw(); syncStats(prog); },
+    marks: [0, 0.7, 1],
+    update(prog) { p = prog; draw(); text.decodeStats(clamp01((prog - 0.6) / 0.35)); },
   };
 };

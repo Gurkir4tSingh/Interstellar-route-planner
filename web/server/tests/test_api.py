@@ -63,7 +63,7 @@ def test_preset_expectations(p):
             assert round(got["cost"], 1) == exp["cost"], a
 
 
-@pytest.mark.parametrize("pid", ["p100-11894", "greedy-trap-440"])
+@pytest.mark.parametrize("pid", ["p100-11894", "greedy-trap-260"])
 def test_matches_main_py_stdout(pid):
     p = next(x for x in PRESETS if x["id"] == pid)
     u = p["universe"]
@@ -82,7 +82,7 @@ def test_matches_main_py_stdout(pid):
 
 def test_showcase_json_matches_trap_preset():
     sc = client.get("/api/results/showcase.json").json()
-    out = run_preset(next(x for x in PRESETS if x["id"] == "greedy-trap-440"), trace=False)
+    out = run_preset(next(x for x in PRESETS if x["id"] == "greedy-trap-260"), trace=False)
     assert (out["start"], out["goal"]) == (sc["start"], sc["goal"])
     for a, v in sc["res"].items():
         assert out["results"][a]["cost"] == v["cost"] and out["results"][a]["expanded"] == v["expanded"]
@@ -90,12 +90,12 @@ def test_showcase_json_matches_trap_preset():
 
 def test_default_start_goal_follow_main_py():
     out = client.post("/api/run", json=dict(universe=dict(n=100, seed=11894), algorithms=["ucs"])).json()
-    assert (out["start"], out["goal"]) == (62, 87)
+    assert (out["start"], out["goal"]) == (65, 69)
 
 
 def test_reference_present_even_without_ucs():
     out = client.post("/api/run", json=dict(universe=dict(n=100, seed=11894), algorithms=["astar"])).json()
-    assert "ucs" not in out["results"] and round(out["reference"]["cost"], 1) == 2442.1
+    assert "ucs" not in out["results"] and round(out["reference"]["cost"], 1) == 5737.2
 
 
 def test_validation_errors():
@@ -134,14 +134,14 @@ def test_experiments_endpoint():
 def test_heavy_hazard_preset_is_representative():
     p = next(x for x in PRESETS if x["id"] == "heavy-hazard")
     r = run_preset(p, trace=False)["results"]
-    assert 3.0 <= r["greedy"]["cost"] / r["ucs"]["cost"] <= 5.0
+    assert 1.4 <= r["greedy"]["cost"] / r["ucs"]["cost"] <= 1.8
     assert r["astar"]["expanded"] < 0.6 * r["ucs"]["expanded"]
 
 
 def test_worst_case_preset_is_labelled_outlier():
     p = next(x for x in PRESETS if x["id"] == "heavy-hazard-worst")
     r = run_preset(p, trace=False)["results"]
-    assert r["greedy"]["cost"] / r["ucs"]["cost"] > 10
+    assert r["greedy"]["cost"] / r["ucs"]["cost"] > 3
     assert "outlier" in p["caption"] and "summary.hazard.heavy.greedy.mean_cost_ratio" in p["caption"]
 
 
@@ -206,7 +206,7 @@ def test_caption_showcase_tokens_resolve_to_numbers():
 
 def test_outlier_presets_say_so_in_their_captions():
     cap = {p["id"]: p["caption"] for p in PRESETS}
-    assert "not typical" in cap["greedy-trap-440"] and "{{showcase.rank" in cap["greedy-trap-440"]
+    assert "not typical" in cap["greedy-trap-260"] and "{{showcase.rank" in cap["greedy-trap-260"]
     inad = cap["inadmissible-heuristic"]
     assert "n=300" in inad and ">= 1.03" in inad and "closest to 1.05" in inad
     assert "above the n=1000 experiment max" in inad and "max_cost_ratio" in inad

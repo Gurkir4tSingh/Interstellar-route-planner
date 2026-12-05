@@ -1,7 +1,5 @@
-import { frozen, FROZEN_NOW } from '@/core/testmode';
 import type { RunResponse, UniverseData } from '@/core/types';
-import { Camera, type WheelMode } from '@/gfx/camera';
-import { fitAllZooms, registerZoomTargets } from '@/gfx/zoom';
+import { Camera } from '@/gfx/camera';
 import { RunModel } from '@/gfx/playback';
 import { uiScale } from '@/gfx/theme';
 import { Scene } from '@/gfx/universeView';
@@ -10,13 +8,6 @@ import { Panel } from './panel';
 export interface StageOptions {
   /** clicking a panel expands it (demo). The presentation turns this off. */
   expandOnClick?: boolean;
-  /**
-   * 'always': the wheel over a panel zooms that panel and never scrolls the page.
-   * 'ctrl': only Ctrl+wheel / pinch zooms; the plain wheel scrolls the page.
-   * Default (demo): 'always' on wide layouts; in the narrow stacked layout (< 900px, where the page
-   * scrolls) 'ctrl', so the plain wheel and one-finger touch scroll and Ctrl+wheel / pinch zoom.
-   */
-  wheel?: WheelMode;
 }
 
 export interface StageEvents {
@@ -70,7 +61,6 @@ export class Stage {
 
   constructor(readonly host: HTMLElement, readonly ev: StageEvents = {}, readonly opts: StageOptions = {}) {
     new ResizeObserver(() => this.layoutGrid()).observe(host);
-    registerZoomTargets(() => this.panels);
     new IntersectionObserver((e) => { this.visible = e.some((x) => x.isIntersecting); }).observe(host);
     this.narrow.addEventListener('change', () => this.layoutGrid());
     requestAnimationFrame(this.frame);
@@ -104,21 +94,19 @@ export class Stage {
     for (const p of this.panels) {
       this.host.append(p.el);
       p.setScene(this.scene);
-      this.camera.bind(p.canvas, { wheel: this.opts.wheel ?? (() => (this.narrow.matches ? 'ctrl' : 'always')), target: p, onClick: (x, y) => {
+      this.camera.bind(p.canvas, (x, y) => {
         if (this.ev.wantsPick?.()) {                  // CLICK start/goal mode: clicks only pick bodies (Alt+1..6 still expands)
           const i = p.pick(x, y);
           if (i >= 0) this.ev.onPick?.(i);
           return;
         }
         if (this.opts.expandOnClick !== false) this.toggleExpand(p.algo);
-      } });
+      });
       const res = this.run?.results[p.algo];
       if (res && this.scene && this.run) {
         const ref = this.run.reference;
         const ratio = res.found && ref.found && ref.cost ? (res.cost as number) / ref.cost : null;
         p.setModel(new RunModel(res, this.scene.n, this.run.start, this.scene), ratio, this.effect);
-      } else if (this.run) {
-        p.setNotRun(true);        // ticked after the run: say so instead of sitting at READY
       }
     }
     if (this.run) { this.start = this.run.start; this.goal = this.run.goal; }
@@ -137,6 +125,7 @@ export class Stage {
     const vis = this.panels.filter((p) => !this.expandedId || p.algo === this.expandedId);
     for (const p of this.panels) { p.el.hidden = !vis.includes(p); p.setExpanded(p.algo === this.expandedId); p.el.classList.toggle('expanded', p.algo === this.expandedId); }
     const stack = this.narrow.matches;                       // under ~900px: one column, the page scrolls
+    this.camera.wheelNeedsCtrl = stack;
     this.host.classList.toggle('stack', stack);
     if (!vis.length) return;
     if (stack) { this.host.style.gridTemplateColumns = ''; this.host.style.gridTemplateRows = ''; return; }
@@ -150,9 +139,6 @@ export class Stage {
   }
 
   setPair(start: number | null, goal: number | null) { this.start = start; this.goal = goal; }
-
-  /** F: reset every zoom to the fitted view */
-  fit() { fitAllZooms(); }
 
   // ---- playback -------------------------------------------------------------------------------
   play() { if (this.pos >= this.total) this.pos = 0; this.playing = this.total > 0; this.syncFx(); }
@@ -170,7 +156,7 @@ export class Stage {
    * panel's end fires its effects (e.g. the shatter); moving backward just re-syncs them.
    */
   scrub(progress: number) {
-    const prev = this.pos, now = frozen() ? FROZEN_NOW : performance.now();
+    const prev = this.pos, now = performance.now();
     this.pos = Math.max(0, Math.min(this.total, progress * this.total));
     if (this.pos > prev) for (const p of this.panels) p.crossed(prev, this.pos, now);
     else this.syncFx();
@@ -182,21 +168,20 @@ export class Stage {
     this.seek(d > 0 ? Math.floor(this.pos) + 1 : Math.ceil(this.pos) - 1);
   }
 
-  private syncFx() { const now = frozen() ? FROZEN_NOW : performance.now(); for (const p of this.panels) p.sync(this.pos, now); }
+  private syncFx() { const now = performance.now(); for (const p of this.panels) p.sync(this.pos, now); }
 
   private frame = (now: number) => {
     const dt = Math.min(0.1, (now - this.last) / 1000);
     this.last = now;
     if (!this.visible) { requestAnimationFrame(this.frame); return; }
-    const clock = frozen() ? FROZEN_NOW : now;          // tests pin the clock so renders are reproducible
-    if (!frozen()) this.camera.tick(dt);
+    this.camera.tick(dt);
     if (this.playing) {
       const prev = this.pos;
       this.pos = Math.min(this.total, this.pos + dt * this.speed);
-      for (const p of this.panels) p.crossed(prev, this.pos, clock);
+      for (const p of this.panels) p.crossed(prev, this.pos, now);
       if (this.pos >= this.total) this.playing = false;
     }
-    for (const p of this.panels) p.render(this.pos, this.camera, clock, this.start, this.goal);
+    for (const p of this.panels) p.render(this.pos, this.camera, now, this.start, this.goal);
     this.ev.onFrame?.(this.pos, this.total, this.playing);
     requestAnimationFrame(this.frame);
   };

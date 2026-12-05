@@ -15,5 +15,6 @@ RANGES = {
     "k_max":         dict(label="k max",      type="int",   min=1, max=12, step=1),
     # type "choice": options are filled in by registry.py (here: from universe.HAZARD_MODES)
     "hazard":        dict(label="Hazard",     type="choice", options_from="hazard_modes"),
+    "hazard_max":    dict(label="Hazard max", type="float", min=1.0, max=10.0, step=0.5),
     "obstacle_frac": dict(label="Obstacles",  type="float", min=0.0, max=0.95, step=0.05),
 }

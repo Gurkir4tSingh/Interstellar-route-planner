@@ -12,8 +12,6 @@ import { api } from '@/core/api';
 import { parseContent, resolveCopy, type SectionCopy } from '@/core/content';
 import type { TokenContext } from '@/core/tokens';
 import type { Preset, RunResponse } from '@/core/types';
-import { initZoomHint } from '@/core/zoomHint';
-import { fitAllZooms } from '@/gfx/zoom';
 import { uiScale } from '@/gfx/theme';
 import { strokeTextSVG } from '@/type/hershey';
 import { beatAt } from '@/sections/common';
@@ -133,7 +131,6 @@ async function main() {
     else if (k === 'g' || k === 'G') document.body.classList.toggle('glow');
     else if (k === 's' || k === 'S') document.body.classList.toggle('scan');
     else if (k === 'k' || k === 'K') toggleTimer(e.shiftKey);
-    else if (k === 'f' || k === 'F') fitAllZooms();            // zoom is separate from beat progress: only the view resets
   });
 
   // ---- progress readout ------------------------------------------------------------------------------
@@ -154,9 +151,6 @@ async function main() {
   };
   window.addEventListener('scroll', paint, { passive: true });
   paint();
-
-  // ---- zoom hint: the plain wheel scrolls the presentation; zoom needs Ctrl ---------------------------
-  initZoomHint($('zoomhint'));
 
   // ---- rehearsal timer (K) ---------------------------------------------------------------------------
   // Hidden by default. Starts counting at the first move off the title; Shift+K resets it.
@@ -184,7 +178,6 @@ async function main() {
     beats: () => positions(),
     go: (dir: 1 | -1, bySection = false) => go(dir, bySection),
     scrollTo: (y: number) => scrollTo(y),
-    zooms: () => (window as unknown as { __zoom: () => number[] }).__zoom(),
     progress: (id: string) => mounted.find((m) => m.cfg.id === id)?.trigger?.progress ?? null,
   };
 }

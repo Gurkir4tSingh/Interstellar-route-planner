@@ -28,15 +28,15 @@ def heavy(n=300, scan=500):
     return best
 
 
-TYPICAL_TARGET = 4.0     # centre of the 3-5x band
+TYPICAL_TARGET = 1.6     # centre of the 1.4-1.8x band (heavy-hazard mean Greedy ratio at n=1000 is about 1.6)
 
 
 def heavy_typical(n=300, scan=500):
     """Heavy-tailed hazard, representative (preset "heavy-hazard").
 
     Rule: among seeds 0..scan-1 (n=300, hazard=heavy, distance=far) where the goal is reachable,
-    Greedy's cost ratio is in [3, 5] and A* expands < 60% of UCS's nodes, take the seed whose
-    ratio is closest to TYPICAL_TARGET (4.0). Ties: lowest seed.
+    Greedy's cost ratio is in [1.4, 1.8] and A* expands < 60% of UCS's nodes, take the seed whose
+    ratio is closest to TYPICAL_TARGET (1.6). Ties: lowest seed.
     """
     best = None
     for seed in range(scan):
@@ -46,7 +46,7 @@ def heavy_typical(n=300, scan=500):
         if not u.found or a.expanded >= 0.6 * u.expanded:
             continue
         ratio = gr.cost / u.cost
-        if 3.0 <= ratio <= 5.0 and (best is None or abs(ratio - TYPICAL_TARGET) < best[0]):
+        if 1.4 <= ratio <= 1.8 and (best is None or abs(ratio - TYPICAL_TARGET) < best[0]):
             best = (abs(ratio - TYPICAL_TARGET), ratio, seed, s, g, u.expanded, a.expanded, gr.expanded)
     return best[1:] if best else None
 

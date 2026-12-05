@@ -1,3 +1,4 @@
+import { gsap } from 'gsap';
 import type { AlgoResult } from '@/core/types';
 import { RunModel } from '@/gfx/playback';
 import { corners, SceneCanvas } from '@/gfx/sceneCanvas';
@@ -21,17 +22,17 @@ export const title: SectionModule = async (ctx) => {
   let started = performance.now();
   const sc: SceneCanvas = new SceneCanvas(ctx.visual, (c, w, hgt, now) => {
     const secs = (now - started) / 1000;
-    const pos = Math.max(0, Math.min(model.total, secs * 3));                             // the ship flies the route, holds, loops
+    const pos = Math.min(model.total, secs * 3);                             // the ship flies the route, holds, loops
     if (secs > model.total / 3 + 2.5) started = now;
     view.render(c, w, hgt, 0, sc.camera, { pos, model, start: run.start, goal: run.goal, time: now / 1000, pathAlpha: 1, scale: uiScale() });
     corners(c, w, hgt);
   });
 
-  text.setStatsVisible(false, false);
-  if (ctx.reduced) text.setStatsVisible(true, false);
-  else {
+  const decode = { v: ctx.reduced ? 1 : 0 };
+  text.decodeStats(decode.v);
+  if (!ctx.reduced) {
     drawOn(h, 1.4);
-    window.setTimeout(() => text.setStatsVisible(true, true), 700);     // once, then it runs to completion
+    gsap.to(decode, { v: 1, duration: 1.8, delay: 0.6, ease: 'none', onUpdate: () => text.decodeStats(decode.v) });
   }
   return { update() { /* not pinned */ } };
 };

@@ -12,7 +12,7 @@ from search import run_algo
 from universe import generate_universe, pick_start_goal
 
 SEEDS = list(range(30))
-BASE = dict(n=1000, k_min=2, k_max=6, hazard="uniform", obstacle_frac=0.10, distance="any")
+BASE = dict(n=1000, k_min=2, k_max=6, hazard="uniform", hazard_max=10.0, obstacle_frac=0.10, distance="any")
 CORE = ["ucs", "greedy", "astar", "bfs"]
 HEUR = ["ucs", "astar_h0", "astar", "astar_w2"]
 TIMING_REPEATS = 3          # runtime = best of 3 to damp Python timing noise
@@ -32,6 +32,24 @@ def conditions():
         out.append(("distance", d, dict(BASE, distance=d), CORE))
     out.append(("heuristic", "n=1000", dict(BASE), HEUR))
     out.append(("heuristic", "n=5000", dict(BASE, n=5000), HEUR))
+    # hazard RANGE: uniform hazard in [1, max]; max=1 is "no hazard", max=10 is the default
+    for hm in (1, 2, 3, 5, 10):
+        out.append(("hazard_range", f"max={hm}", dict(BASE, hazard_max=float(hm)), CORE))
+    # combined sweeps: two factors varied together (does the effect of one depend on the other?)
+    for n in (100, 500, 1000, 2500):
+        for hz in ("constant", "uniform", "heavy"):
+            out.append(("size_x_hazard", f"n={n}|{hz}", dict(BASE, n=n, hazard=hz), CORE))
+    for k in (2, 3, 4, 6):
+        for ob in (0.0, 0.10, 0.20, 0.30):
+            out.append(("density_x_obstacles", f"k={k}|{int(ob * 100)}%",
+                        dict(BASE, k_min=k, k_max=k, obstacle_frac=ob), CORE))
+    # the heuristic experiment again at the default hazard range AND with hazard capped at 2
+    # heuristic weight: h scaled by w. w=1 is admissible; larger w overestimates once w > (true cost / distance)
+    W = ["ucs", "astar", "astar_w2", "astar_w3", "astar_w5"]
+    out.append(("heuristic_weight", "max=10", dict(BASE), W))
+    out.append(("heuristic_weight", "max=3", dict(BASE, hazard_max=3.0), W))
+    out.append(("heuristic_hazard", "max=10", dict(BASE), HEUR))
+    out.append(("heuristic_hazard", "max=2", dict(BASE, hazard_max=2.0), HEUR))
     return out
 
 
@@ -48,7 +66,7 @@ def main(out_dir="results"):
         for exp, cond, p, algos in conditions():
             for seed in SEEDS:
                 U = generate_universe(p["n"], seed, p["k_min"], p["k_max"], p["hazard"],
-                                      p["obstacle_frac"])
+                                      p["obstacle_frac"], hazard_max=p["hazard_max"])
                 s, g = pick_start_goal(U, seed, p["distance"])
                 res = {}
                 for a in algos:

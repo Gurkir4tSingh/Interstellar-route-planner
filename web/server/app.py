@@ -28,6 +28,7 @@ class UniverseParams(BaseModel):
     k_max: int = Field(D["k_max"], ge=1, le=50)
     hazard: str = D["hazard"]
     obstacle_frac: float = Field(D["obstacle_frac"], ge=0.0, le=1.0)
+    hazard_max: float = Field(D["hazard_max"], ge=1.0, le=10.0)
 
 
 class RunRequest(BaseModel):

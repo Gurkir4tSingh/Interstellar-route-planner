@@ -3,7 +3,8 @@
 A universe is an undirected weighted graph:
   * n celestial bodies placed uniformly at random in a 3D cube
   * each body is linked to its k nearest neighbours (k drawn per body from [k_min, k_max])
-  * every link has cost = euclidean_distance * hazard, hazard >= 1
+  * every link has cost = euclidean_distance * hazard, where hazard is a decimal between 1 and 10
+    (one decimal place, e.g. 4.7; 1 = safe space, 10 = ten times as costly)
   * a fraction of bodies are obstacles; obstacles (and their links) are removed from the graph
 
 Because cost >= straight-line distance, the 3D euclidean distance to the goal is an
@@ -16,19 +17,36 @@ from dataclasses import dataclass, field
 import numpy as np
 
 HAZARD_MODES = ("constant", "uniform", "exponential", "heavy")
+HAZARD_MIN = 1.0
+HAZARD_MAX = 10.0       # default upper bound of the hazard multiplier
 
 
-def sample_hazard(rng: np.random.Generator, mode: str, size: int) -> np.ndarray:
-    """Hazard multipliers, always >= 1."""
+def sample_hazard(rng: np.random.Generator, mode: str, size: int, hazard_max: float = HAZARD_MAX) -> np.ndarray:
+    """Hazard multipliers: decimals (one decimal place) between 1 and `hazard_max` (default 10).
+
+    constant     every link is 1.0 (no hazard): the control case
+    uniform      every value in [1, hazard_max] equally likely (the default)
+    exponential  1 + Exp(mean 2): most links mild, a few dangerous, capped at hazard_max
+    heavy        1 + Pareto(1.5): rare, very dangerous links, capped at hazard_max
+
+    generate_universe() gives hazard its own random stream (seeded from the universe seed), so the bodies,
+    links and obstacles of a seed do not change when the hazard setting changes: only the link costs do.
+    Hazard is always >= 1, so cost >= straight-line distance and the straight-line heuristic stays admissible.
+    """
+    if hazard_max < HAZARD_MIN:
+        raise ValueError("hazard_max must be at least 1")
+    span = hazard_max - HAZARD_MIN
     if mode == "constant":
-        return np.ones(size)
-    if mode == "uniform":      # 1 .. 3, mean 2
-        return 1.0 + rng.uniform(0.0, 2.0, size)
-    if mode == "exponential":  # 1 + Exp(1), mean 2, unbounded tail
-        return 1.0 + rng.exponential(1.0, size)
-    if mode == "heavy":        # 1 + Pareto(1.5): rare, very dangerous routes
-        return 1.0 + rng.pareto(1.5, size)
-    raise ValueError(f"unknown hazard mode: {mode}")
+        raw = np.ones(size)
+    elif mode == "uniform":
+        raw = HAZARD_MIN + span * rng.uniform(0.0, 1.0, size)
+    elif mode == "exponential":
+        raw = HAZARD_MIN + np.minimum(span, rng.exponential(2.0, size))
+    elif mode == "heavy":
+        raw = HAZARD_MIN + np.minimum(span, rng.pareto(1.5, size))
+    else:
+        raise ValueError(f"unknown hazard mode: {mode}")
+    return np.clip(np.round(raw, 1), HAZARD_MIN, max(hazard_max, HAZARD_MIN))
 
 
 @dataclass
@@ -75,6 +93,7 @@ def generate_universe(
     hazard: str = "uniform",
     obstacle_frac: float = 0.10,
     size: float = 1000.0,
+    hazard_max: float = HAZARD_MAX,
 ) -> Universe:
     rng = np.random.default_rng(seed)
     coords = rng.uniform(0.0, size, (n, 3))
@@ -100,7 +119,10 @@ def generate_universe(
     edge_list = sorted(edges)
 
     lengths = np.array([np.linalg.norm(coords[a] - coords[b]) for a, b in edge_list])
-    costs = lengths * sample_hazard(rng, hazard, len(edge_list))
+    # hazard has its OWN random stream, so changing the hazard mode or range changes only the link costs:
+    # bodies, links and obstacles of a seed stay identical (a clean paired comparison)
+    hazard_rng = np.random.default_rng([seed, 7919])
+    costs = lengths * sample_hazard(hazard_rng, hazard, len(edge_list), hazard_max)
 
     n_block = int(round(obstacle_frac * n))
     blocked = np.zeros(n, dtype=bool)
@@ -115,7 +137,7 @@ def generate_universe(
         adj[b].append((a, float(c)))
 
     params = dict(n=n, k_min=k_min, k_max=k_max, hazard=hazard,
-                  obstacle_frac=obstacle_frac, size=size)
+                  obstacle_frac=obstacle_frac, size=size, hazard_max=hazard_max)
     return Universe(seed=seed, coords=coords, adj=adj, blocked=blocked, params=params)
 
 

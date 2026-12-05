@@ -1,33 +1,33 @@
 {
- "seed": 440,
+ "seed": 260,
  "n": 300,
- "start": 69,
- "goal": 297,
+ "start": 198,
+ "goal": 220,
  "scanned": 500,
- "solvable": 498,
- "rank": 2,
- "median_ratio": 1.225073861785151,
- "mean_ratio": 1.2799812158903858,
+ "solvable": 496,
+ "rank": 3,
+ "median_ratio": 1.4976304335788262,
+ "mean_ratio": 1.5681654311898425,
  "res": {
   "ucs": {
-   "cost": 2616.3247851930255,
-   "expanded": 175,
-   "hops": 14
+   "cost": 2927.912986395562,
+   "expanded": 105,
+   "hops": 9
   },
   "greedy": {
-   "cost": 6212.454786349508,
-   "expanded": 31,
-   "hops": 19
+   "cost": 9473.44242880831,
+   "expanded": 11,
+   "hops": 10
   },
   "astar": {
-   "cost": 2616.3247851930255,
-   "expanded": 83,
-   "hops": 14
+   "cost": 2927.912986395562,
+   "expanded": 56,
+   "hops": 9
   },
   "bfs": {
-   "cost": 3597.4493242565054,
-   "expanded": 173,
-   "hops": 10
+   "cost": 5985.752271471045,
+   "expanded": 171,
+   "hops": 8
   }
  }
 }

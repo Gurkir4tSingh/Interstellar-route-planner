@@ -3,102 +3,272 @@
     "id": "p100-11894",
     "title": "n=100, seed 11894",
     "caption": "A* matches the UCS cost ({{live.ucs.cost:,1}}) with {{live.astar.expanded}} expansions against {{live.ucs.expanded}}. Greedy is {{live.greedy.cost_ratio:x2}} optimal, BFS {{live.bfs.cost_ratio:x2}}.",
-    "universe": { "n": 100, "seed": 11894, "k_min": 2, "k_max": 6, "hazard": "uniform", "obstacle_frac": 0.1 },
-    "start": 62,
-    "goal": 87,
-    "algorithms": ["ucs", "greedy", "astar", "bfs"],
+    "universe": {
+      "n": 100,
+      "seed": 11894,
+      "k_min": 2,
+      "k_max": 6,
+      "hazard": "uniform",
+      "obstacle_frac": 0.1
+    },
+    "start": 65,
+    "goal": 69,
+    "algorithms": [
+      "ucs",
+      "greedy",
+      "astar",
+      "bfs"
+    ],
     "mode": "race",
     "effects": [],
     "expect": {
-      "ucs":    { "found": true, "cost": 2442.1, "expanded": 81 },
-      "greedy": { "found": true, "cost": 3568.8, "expanded": 13 },
-      "astar":  { "found": true, "cost": 2442.1, "expanded": 55 },
-      "bfs":    { "found": true, "cost": 2634.7, "expanded": 77 }
+      "ucs": {
+        "found": true,
+        "cost": 5737.2,
+        "expanded": 80
+      },
+      "greedy": {
+        "found": true,
+        "cost": 12806.6,
+        "expanded": 8
+      },
+      "astar": {
+        "found": true,
+        "cost": 5737.2,
+        "expanded": 66
+      },
+      "bfs": {
+        "found": true,
+        "cost": 11643.6,
+        "expanded": 72
+      }
     }
   },
   {
-    "id": "greedy-trap-440",
-    "title": "Greedy trap, seed 440",
+    "id": "greedy-trap-260",
+    "title": "Greedy trap, seed 260",
     "caption": "Greedy dives at the goal and pays for it: {{live.greedy.cost_ratio:x2}} the optimal cost. A* keeps the optimal cost with {{live.astar.expanded}} expansions against {{live.ucs.expanded}} for UCS. Hand-picked, not typical: rank {{showcase.rank:d}} of {{showcase.solvable:d}} solvable seeds by Greedy ratio (median {{showcase.median_ratio:x2}}). Selection rule: showcase.py.",
-    "universe": { "n": 300, "seed": 440, "k_min": 2, "k_max": 6, "hazard": "uniform", "obstacle_frac": 0.1 },
-    "start": 69,
-    "goal": 297,
-    "algorithms": ["ucs", "greedy", "astar", "bfs"],
+    "universe": {
+      "n": 300,
+      "seed": 260,
+      "k_min": 2,
+      "k_max": 6,
+      "hazard": "uniform",
+      "obstacle_frac": 0.1
+    },
+    "start": 198,
+    "goal": 220,
+    "algorithms": [
+      "ucs",
+      "greedy",
+      "astar",
+      "bfs"
+    ],
     "mode": "race",
-    "effects": ["costRatioExplosion"],
+    "effects": [
+      "costRatioExplosion"
+    ],
     "expect": {
-      "ucs":    { "found": true, "cost": 2616.3, "expanded": 175 },
-      "greedy": { "found": true, "cost": 6212.5, "expanded": 31 },
-      "astar":  { "found": true, "cost": 2616.3, "expanded": 83 },
-      "bfs":    { "found": true, "cost": 3597.4, "expanded": 173 }
+      "ucs": {
+        "found": true,
+        "cost": 2927.9,
+        "expanded": 105
+      },
+      "greedy": {
+        "found": true,
+        "cost": 9473.4,
+        "expanded": 11
+      },
+      "astar": {
+        "found": true,
+        "cost": 2927.9,
+        "expanded": 56
+      },
+      "bfs": {
+        "found": true,
+        "cost": 5985.8,
+        "expanded": 171
+      }
     }
   },
   {
     "id": "heavy-hazard",
-    "title": "Heavy-tailed hazard, seed 121",
-    "caption": "A typical heavy-hazard case: Greedy pays {{live.greedy.cost_ratio:x2}} the optimal cost, against a mean of {{summary.hazard.heavy.greedy.mean_cost_ratio:x2}} over 30 seeds (n=1000). A* expands {{live.astar.expanded}} nodes to UCS's {{live.ucs.expanded}}. Selection rule: web/scripts/find_presets.py, heavy_typical().",
-    "universe": { "n": 300, "seed": 121, "k_min": 2, "k_max": 6, "hazard": "heavy", "obstacle_frac": 0.1 },
-    "start": 115,
-    "goal": 299,
-    "algorithms": ["ucs", "greedy", "astar", "bfs"],
+    "title": "Heavy-tailed hazard, seed 440",
+    "caption": "A typical heavy-hazard case (Greedy ratio near the mean): Greedy pays {{live.greedy.cost_ratio:x2}} the optimal cost, against a mean of {{summary.hazard.heavy.greedy.mean_cost_ratio:x2}} over 30 seeds (n=1000). A* expands {{live.astar.expanded}} nodes to UCS's {{live.ucs.expanded}}. Selection rule: web/scripts/find_presets.py, heavy_typical().",
+    "universe": {
+      "n": 300,
+      "seed": 440,
+      "k_min": 2,
+      "k_max": 6,
+      "hazard": "heavy",
+      "obstacle_frac": 0.1
+    },
+    "start": 71,
+    "goal": 26,
+    "algorithms": [
+      "ucs",
+      "greedy",
+      "astar",
+      "bfs"
+    ],
     "mode": "race",
-    "effects": ["costRatioExplosion"],
+    "effects": [
+      "costRatioExplosion"
+    ],
     "expect": {
-      "ucs":    { "found": true, "cost": 2506.2, "expanded": 235 },
-      "greedy": { "found": true, "cost": 9992.6, "expanded": 13 },
-      "astar":  { "found": true, "cost": 2506.2, "expanded": 137 },
-      "bfs":    { "found": true, "cost": 3169.2, "expanded": 207 }
+      "ucs": {
+        "found": true,
+        "cost": 2176.6,
+        "expanded": 229
+      },
+      "greedy": {
+        "found": true,
+        "cost": 3481.0,
+        "expanded": 14
+      },
+      "astar": {
+        "found": true,
+        "cost": 2176.6,
+        "expanded": 108
+      },
+      "bfs": {
+        "found": true,
+        "cost": 3777.3,
+        "expanded": 224
+      }
     }
   },
   {
     "id": "heavy-hazard-worst",
-    "title": "Heavy-tailed hazard, worst case (seed 397)",
+    "title": "Heavy-tailed hazard, worst case (seed 206)",
     "caption": "Extreme outlier, not typical: the largest Greedy ratio ({{live.greedy.cost_ratio:x1}}) over seeds 0-499 at n=300 where A* still saves 40% of UCS expansions. The mean Greedy ratio under heavy hazard is {{summary.hazard.heavy.greedy.mean_cost_ratio:x2}} (30 seeds, n=1000). Selection rule: find_presets.py, heavy().",
-    "universe": { "n": 300, "seed": 397, "k_min": 2, "k_max": 6, "hazard": "heavy", "obstacle_frac": 0.1 },
-    "start": 224,
-    "goal": 250,
-    "algorithms": ["ucs", "greedy", "astar", "bfs"],
+    "universe": {
+      "n": 300,
+      "seed": 206,
+      "k_min": 2,
+      "k_max": 6,
+      "hazard": "heavy",
+      "obstacle_frac": 0.1
+    },
+    "start": 173,
+    "goal": 44,
+    "algorithms": [
+      "ucs",
+      "greedy",
+      "astar",
+      "bfs"
+    ],
     "mode": "race",
-    "effects": ["costRatioExplosion"],
+    "effects": [
+      "costRatioExplosion"
+    ],
     "expect": {
-      "ucs":    { "found": true, "cost": 1313.5, "expanded": 82 },
-      "greedy": { "found": true, "cost": 33935.2, "expanded": 10 },
-      "astar":  { "found": true, "cost": 1313.5, "expanded": 29 },
-      "bfs":    { "found": true, "cost": 9549.2, "expanded": 161 }
+      "ucs": {
+        "found": true,
+        "cost": 2099.6,
+        "expanded": 214
+      },
+      "greedy": {
+        "found": true,
+        "cost": 7998.4,
+        "expanded": 21
+      },
+      "astar": {
+        "found": true,
+        "cost": 2099.6,
+        "expanded": 96
+      },
+      "bfs": {
+        "found": true,
+        "cost": 3066.1,
+        "expanded": 231
+      }
     }
   },
   {
     "id": "inadmissible-heuristic",
-    "title": "Inadmissible heuristic, seed 2425",
+    "title": "Inadmissible heuristic, seed 779",
     "caption": "h = 2d overestimates the remaining cost, so it is not admissible: A* (2x h) expands {{live.astar_w2.expanded}} nodes against {{live.astar.expanded}} but returns {{live.astar_w2.cost_ratio:x3}} the optimal cost. A* with h = d is admissible and matches UCS ({{live.astar.cost_ratio:x2}}); h = 0 is UCS. Selection rule (find_presets.py, inadmissible()): n=300, ratio >= 1.03, closest to 1.05. That is above the n=1000 experiment max of {{summary.heuristic.n=1000.astar_w2.max_cost_ratio:x3}} (mean {{summary.heuristic.n=1000.astar_w2.mean_cost_ratio:x4}}, 30 seeds), so it is a chosen visible case, not a typical one.",
-    "universe": { "n": 300, "seed": 2425, "k_min": 2, "k_max": 6, "hazard": "uniform", "obstacle_frac": 0.1 },
-    "start": 241,
-    "goal": 79,
-    "algorithms": ["ucs", "astar", "astar_w2", "astar_h0"],
+    "universe": {
+      "n": 300,
+      "seed": 779,
+      "k_min": 2,
+      "k_max": 6,
+      "hazard": "uniform",
+      "obstacle_frac": 0.1
+    },
+    "start": 20,
+    "goal": 37,
+    "algorithms": [
+      "ucs",
+      "astar",
+      "astar_w2",
+      "astar_h0"
+    ],
     "mode": "race",
     "effects": [],
     "expect": {
-      "ucs":      { "found": true, "cost": 2406.3, "expanded": 110 },
-      "astar":    { "found": true, "cost": 2406.3, "expanded": 42 },
-      "astar_w2": { "found": true, "cost": 2526.2, "expanded": 25 },
-      "astar_h0": { "found": true, "cost": 2406.3, "expanded": 110 }
+      "ucs": {
+        "found": true,
+        "cost": 3970.3,
+        "expanded": 180
+      },
+      "astar": {
+        "found": true,
+        "cost": 3970.3,
+        "expanded": 115
+      },
+      "astar_w2": {
+        "found": true,
+        "cost": 4119.6,
+        "expanded": 77
+      },
+      "astar_h0": {
+        "found": true,
+        "cost": 3970.3,
+        "expanded": 180
+      }
     }
   },
   {
     "id": "unreachable",
-    "title": "Unreachable goal, seed 3",
+    "title": "Unreachable goal, seed 0",
     "caption": "Every algorithm expands the same {{live.ucs.expanded}} nodes: each exhausts the start's reachable component before reporting no route. Sparse links and obstacles cut the goal off.",
-    "universe": { "n": 200, "seed": 3, "k_min": 2, "k_max": 3, "hazard": "uniform", "obstacle_frac": 0.2 },
-    "start": 71,
-    "goal": 75,
-    "algorithms": ["ucs", "greedy", "astar", "bfs"],
+    "universe": {
+      "n": 200,
+      "seed": 0,
+      "k_min": 2,
+      "k_max": 3,
+      "hazard": "uniform",
+      "obstacle_frac": 0.2
+    },
+    "start": 31,
+    "goal": 39,
+    "algorithms": [
+      "ucs",
+      "greedy",
+      "astar",
+      "bfs"
+    ],
     "mode": "race",
     "effects": [],
     "expect": {
-      "ucs":    { "found": false, "expanded": 54 },
-      "greedy": { "found": false, "expanded": 54 },
-      "astar":  { "found": false, "expanded": 54 },
-      "bfs":    { "found": false, "expanded": 54 }
+      "ucs": {
+        "found": false,
+        "expanded": 34
+      },
+      "greedy": {
+        "found": false,
+        "expanded": 34
+      },
+      "astar": {
+        "found": false,
+        "expanded": 34
+      },
+      "bfs": {
+        "found": false,
+        "expanded": 34
+      }
     }
   }
 ]

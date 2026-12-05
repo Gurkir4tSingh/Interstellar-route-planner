@@ -29,6 +29,6 @@ def meta() -> dict:
         hazard_modes=list(HAZARD_MODES),
         distance_bands=list(params.DISTANCE_BANDS),
         default_distance=params.DEFAULT_DISTANCE,
-        universe_defaults={k: defaults[k] for k in ("k_min", "k_max", "hazard", "obstacle_frac")},
+        universe_defaults={k: defaults[k] for k in ("k_min", "k_max", "hazard", "hazard_max", "obstacle_frac")},
         params=p,
     )
